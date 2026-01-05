@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CardAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.frontend</a> &gt; <span class="el_source">CardAdapter.java</span></div><h1>CardAdapter.java</h1><pre class="source lang-java linenums">package com.example.frontend;
+
+import android.content.Context;
+import android.graphics.Color;
+import android.content.res.ColorStateList;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class CardAdapter extends RecyclerView.Adapter&lt;CardAdapter.CardViewHolder&gt; {
+    private List&lt;Card&gt; cards;
+    private List&lt;Card&gt; filteredCards;
+    private Map&lt;String, Integer&gt; cardCounts;
+    private final Context context;
+
+<span class="fc" id="L26">    public CardAdapter(Context context) {</span>
+<span class="fc" id="L27">        this.context = context;</span>
+<span class="fc" id="L28">        this.cards = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L29">        this.filteredCards = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L30">        this.cardCounts = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L31">    }</span>
+
+    @NonNull
+    @Override
+    public CardViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+<span class="fc" id="L36">        View view = LayoutInflater.from(context).inflate(R.layout.item_card, parent, false);</span>
+<span class="fc" id="L37">        return new CardViewHolder(view);</span>
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull CardViewHolder holder, int position) {
+<span class="fc" id="L42">        Card card = filteredCards.get(position);</span>
+<span class="fc" id="L43">        holder.cardName.setText(card.getName());</span>
+<span class="fc" id="L44">        holder.cardHealth.setText(&quot;Health: &quot; + card.getHealth());</span>
+<span class="fc" id="L45">        holder.cardDex.setText(&quot;Dex: &quot; + card.getDex());</span>
+<span class="fc" id="L46">        holder.cardRarity.setText(&quot;Rarity: &quot; + card.getRarity());</span>
+        
+        // Load card image based on dex number
+        try {
+<span class="fc" id="L50">            String imageName = &quot;art&quot; + String.format(&quot;%03d&quot;, card.getDex()); // Format dex number with leading zeros and add 'art' prefix</span>
+<span class="fc" id="L51">            int imageResId = context.getResources().getIdentifier(</span>
+                imageName, 
+                &quot;drawable&quot;,
+<span class="fc" id="L54">                context.getPackageName()</span>
+            );
+            
+<span class="pc bpc" id="L57" title="1 of 2 branches missed.">            if (imageResId != 0) {</span>
+<span class="fc" id="L58">                holder.cardImage.setImageResource(imageResId);</span>
+            } else {
+                // Fallback to placeholder if image not found
+<span class="nc" id="L61">                holder.cardImage.setImageResource(R.drawable.card_placeholder);</span>
+            }
+<span class="nc" id="L63">        } catch (Exception e) {</span>
+            // If anything goes wrong, use the placeholder
+<span class="nc" id="L65">            holder.cardImage.setImageResource(R.drawable.card_placeholder);</span>
+<span class="fc" id="L66">        }</span>
+        
+        // Optional: Color code the card based on rarity
+        int backgroundColor;
+<span class="pc bpc" id="L70" title="3 of 4 branches missed.">        switch(card.getRarity()) {</span>
+            case &quot;L&quot;:
+<span class="nc" id="L72">                backgroundColor = Color.parseColor(&quot;#EA5555&quot;); // Red for Legendary</span>
+<span class="nc" id="L73">                break;</span>
+            case &quot;R&quot;:
+<span class="nc" id="L75">                backgroundColor = Color.parseColor(&quot;#62D1E9&quot;); // Blue for Rare </span>
+<span class="nc" id="L76">                break;</span>
+            case &quot;U&quot;:
+<span class="nc" id="L78">                backgroundColor = Color.parseColor(&quot;#62E96B&quot;); // Green for Uncommon</span>
+<span class="nc" id="L79">                break;</span>
+            default:
+<span class="fc" id="L81">                backgroundColor = Color.parseColor(&quot;#E9CE62&quot;); // Yellow for Common</span>
+                break;
+        }
+<span class="fc" id="L84">        holder.itemView.setBackgroundTintList(ColorStateList.valueOf(backgroundColor));</span>
+
+        // Set the counter if there are duplicates
+<span class="fc" id="L87">        Integer count = cardCounts.get(card.getName());</span>
+<span class="pc bpc" id="L88" title="1 of 2 branches missed.">        if (count == null) count = 1;</span>
+<span class="fc bfc" id="L89" title="All 2 branches covered.">        if (count &gt; 1) {</span>
+<span class="fc" id="L90">            holder.cardCount.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L91">            holder.cardCount.setText(String.valueOf(count));</span>
+        } else {
+<span class="fc" id="L93">            holder.cardCount.setVisibility(View.GONE);</span>
+        }
+<span class="fc" id="L95">    }</span>
+
+    @Override
+    public int getItemCount() {
+<span class="fc" id="L99">        return filteredCards.size();</span>
+    }
+
+    public void updateCards(List&lt;Card&gt; newCards) {
+<span class="fc" id="L103">        this.cards = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L104">        this.cardCounts.clear();</span>
+        
+        // Count duplicates and store unique cards
+<span class="fc bfc" id="L107" title="All 2 branches covered.">        for (Card card : newCards) {</span>
+<span class="fc" id="L108">            Integer currentCount = cardCounts.get(card.getName());</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">            cardCounts.put(card.getName(), (currentCount == null ? 0 : currentCount) + 1);</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            if (cardCounts.get(card.getName()) == 1) {</span>
+<span class="fc" id="L111">                this.cards.add(card);</span>
+            }
+<span class="fc" id="L113">        }</span>
+        
+        // Sort cards by dex number
+<span class="fc" id="L116">        Collections.sort(this.cards, new Comparator&lt;Card&gt;() {</span>
+            @Override
+            public int compare(Card card1, Card card2) {
+<span class="fc" id="L119">                return Integer.compare(card1.getDex(), card2.getDex());</span>
+            }
+        });
+        
+<span class="fc" id="L123">        this.filteredCards = new ArrayList&lt;&gt;(this.cards);</span>
+<span class="fc" id="L124">        notifyDataSetChanged();</span>
+<span class="fc" id="L125">    }</span>
+
+    public void filter(String query) {
+<span class="nc" id="L128">        filteredCards.clear();</span>
+<span class="nc bnc" id="L129" title="All 2 branches missed.">        if (query.isEmpty()) {</span>
+<span class="nc" id="L130">            filteredCards.addAll(cards);</span>
+        } else {
+<span class="nc" id="L132">            query = query.toLowerCase();</span>
+<span class="nc bnc" id="L133" title="All 2 branches missed.">            for (Card card : cards) {</span>
+<span class="nc bnc" id="L134" title="All 2 branches missed.">                if (card.getName().toLowerCase().contains(query) ||</span>
+<span class="nc bnc" id="L135" title="All 2 branches missed.">                    card.getRarity().toLowerCase().contains(query)) {</span>
+<span class="nc" id="L136">                    filteredCards.add(card);</span>
+                }
+<span class="nc" id="L138">            }</span>
+        }
+<span class="nc" id="L140">        notifyDataSetChanged();</span>
+<span class="nc" id="L141">    }</span>
+
+    public int getUniqueCardCount() {
+<span class="fc" id="L144">        return cards.size();  // Since 'cards' list already contains only unique cards</span>
+    }
+
+    static class CardViewHolder extends RecyclerView.ViewHolder {
+        ImageView cardImage;
+        TextView cardName;
+        TextView cardHealth;
+        TextView cardRarity;
+        TextView cardDex;
+        TextView cardCount;
+
+        CardViewHolder(View itemView) {
+<span class="fc" id="L156">            super(itemView);</span>
+<span class="fc" id="L157">            cardImage = itemView.findViewById(R.id.cardImage);</span>
+<span class="fc" id="L158">            cardName = itemView.findViewById(R.id.cardName);</span>
+<span class="fc" id="L159">            cardHealth = itemView.findViewById(R.id.cardHealth);</span>
+<span class="fc" id="L160">            cardRarity = itemView.findViewById(R.id.cardRarity);</span>
+<span class="fc" id="L161">            cardDex = itemView.findViewById(R.id.cardDex);</span>
+<span class="fc" id="L162">            cardCount = itemView.findViewById(R.id.cardCount);</span>
+<span class="fc" id="L163">        }</span>
+    }
+} 
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.8.1</div></body></html>

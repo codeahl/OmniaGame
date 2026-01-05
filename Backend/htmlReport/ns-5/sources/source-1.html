@@ -1,0 +1,187 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > MapDot</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">edu.iastate.coms309.dot</a>
+</div>
+
+<h1>Coverage Summary for Class: MapDot (edu.iastate.coms309.dot)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">MapDot</td>
+<td class="coverageStat">
+  <span class="percent">
+    7.1%
+  </span>
+  <span class="absValue">
+    (1/14)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    7.1%
+  </span>
+  <span class="absValue">
+    (1/14)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">MapDot$HibernateInstantiator$ploNTZ1K</td>
+  </tr>
+  <tr>
+    <td class="name">MapDot$HibernateProxy$2KDR6hUc</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    7.1%
+  </span>
+  <span class="absValue">
+    (1/14)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    7.1%
+  </span>
+  <span class="absValue">
+    (1/14)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package edu.iastate.coms309.dot;
+&nbsp;import jakarta.persistence.*;
+&nbsp;
+&nbsp;@Entity
+<b class="fc">&nbsp;public class MapDot {</b>
+&nbsp;
+&nbsp;    @Id
+&nbsp;    @GeneratedValue(strategy = GenerationType.IDENTITY)
+&nbsp;    private Long id;
+&nbsp;
+&nbsp;    private int associatedCardDex;
+&nbsp;    private char rarity; // Change to String if needed
+&nbsp;    private double latitude;
+&nbsp;    private double longitude;
+&nbsp;    private boolean available;
+&nbsp;
+&nbsp;    public Long getId() {
+<b class="nc">&nbsp;        return id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setId(Long id) {
+<b class="nc">&nbsp;        this.id = id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public int getCard() {
+<b class="nc">&nbsp;        return associatedCardDex;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setCard(int dex) {
+<b class="nc">&nbsp;        this.associatedCardDex = dex;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public double getLatitude() {
+<b class="nc">&nbsp;        return latitude;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setLatitude(double lat) {
+<b class="nc">&nbsp;        this.latitude = lat;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public char getRarity() {
+<b class="nc">&nbsp;        return rarity;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setRarity(char rarity) {
+<b class="nc">&nbsp;        this.rarity = rarity;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public double getLongitude(){
+<b class="nc">&nbsp;        return longitude;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setLongitude(double longitude) {
+<b class="nc">&nbsp;        this.longitude = longitude;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public boolean isAvailable() {
+<b class="nc">&nbsp;        return available;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setAvailableTrue() {
+<b class="nc">&nbsp;        this.available = true;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    public void setAvailableFalse() {
+<b class="nc">&nbsp;        this.available = false;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-04-20 20:13</div>
+</div>
+</body>
+</html>

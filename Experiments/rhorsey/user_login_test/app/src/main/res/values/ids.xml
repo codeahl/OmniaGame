@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="tvLoginTitle" type="id"></item>
+    <item name="etEmail" type="id"></item>
+    <item name="etPassword" type="id"></item>
+    <item name="tvForgotPassword" type="id"></item>
+    <item name="btnLogin" type="id"></item>
+    <item name="tvSignUp" type="id"></item>
+</resources>

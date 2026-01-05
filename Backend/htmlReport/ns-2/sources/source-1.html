@@ -1,0 +1,248 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > Account</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">edu.iastate.coms309.account</a>
+</div>
+
+<h1>Coverage Summary for Class: Account (edu.iastate.coms309.account)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">Account</td>
+<td class="coverageStat">
+  <span class="percent">
+    66.7%
+  </span>
+  <span class="absValue">
+    (12/18)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    66.7%
+  </span>
+  <span class="absValue">
+    (12/18)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">Account$HibernateInstantiator$Pd0rXNLl</td>
+  </tr>
+  <tr>
+    <td class="name">Account$HibernateProxy$469l75lJ</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    66.7%
+  </span>
+  <span class="absValue">
+    (12/18)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    66.7%
+  </span>
+  <span class="absValue">
+    (12/18)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package edu.iastate.coms309.account;
+&nbsp;
+&nbsp;import com.fasterxml.jackson.annotation.JsonIgnore;
+&nbsp;import edu.iastate.coms309.card.Card;
+&nbsp;import edu.iastate.coms309.displaycards.DisplayCards;
+&nbsp;import edu.iastate.coms309.usercard.UserCard;
+&nbsp;import jakarta.persistence.*;
+&nbsp;import java.util.List;
+&nbsp;
+&nbsp;@Entity
+<b class="fc">&nbsp;public class Account {</b>
+&nbsp;
+&nbsp;    @Id
+&nbsp;    @GeneratedValue(strategy = GenerationType.IDENTITY)
+&nbsp;    private Long id;
+&nbsp;
+&nbsp;    @Column(unique = true)
+&nbsp;    private String username;
+&nbsp;    @Column(unique = true)
+&nbsp;    private String email;
+&nbsp;    private String password;
+&nbsp;
+&nbsp;
+&nbsp;    @OneToMany(mappedBy = &quot;account&quot;, cascade = CascadeType.ALL, orphanRemoval = true)
+&nbsp;    @JsonIgnore // Prevents the userCards field from being serialized
+&nbsp;    private List&lt;DisplayCards&gt; displayCard;
+&nbsp;
+&nbsp;    @ManyToMany
+&nbsp;    @JoinTable(
+&nbsp;            name = &quot;friends&quot;,
+&nbsp;            joinColumns = @JoinColumn(name = &quot;account&quot;),
+&nbsp;            inverseJoinColumns = @JoinColumn(name = &quot;friends&quot;)
+&nbsp;    )
+&nbsp;    @JsonIgnore
+&nbsp;    private List&lt;Account&gt; userFriends;
+&nbsp;
+&nbsp;    @ManyToMany
+&nbsp;    @JoinTable(
+&nbsp;            name = &quot;incomingFriendRequests&quot;,
+&nbsp;            joinColumns = @JoinColumn(name = &quot;account&quot;),
+&nbsp;            inverseJoinColumns = @JoinColumn(name = &quot;incoming requests&quot;)
+&nbsp;    )
+&nbsp;    @JsonIgnore
+&nbsp;    private List&lt;Account&gt; incomingRequests;
+&nbsp;
+&nbsp;    @ManyToMany
+&nbsp;    @JoinTable(
+&nbsp;            name = &quot;outgoingFriendRequests&quot;,
+&nbsp;            joinColumns = @JoinColumn(name = &quot;account&quot;),
+&nbsp;            inverseJoinColumns = @JoinColumn(name = &quot;outgoing requests&quot;)
+&nbsp;    )
+&nbsp;    @JsonIgnore
+&nbsp;    private List&lt;Account&gt; outgoingRequests;
+&nbsp;
+&nbsp;    @OneToMany(mappedBy = &quot;account&quot;, cascade = CascadeType.ALL, orphanRemoval = true)
+&nbsp;    @JsonIgnore // Prevents the userCards field from being serialized
+&nbsp;    private List&lt;UserCard&gt; userCards;
+&nbsp;
+&nbsp;    // Getters and Setters
+&nbsp;    public Long getId() {
+<b class="fc">&nbsp;        return id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setId(Long id) {
+<b class="nc">&nbsp;        this.id = id;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getUsername() {
+<b class="fc">&nbsp;        return username;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setUsername(String username) {
+<b class="fc">&nbsp;        this.username = username;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getEmail() {
+<b class="fc">&nbsp;        return email;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setEmail(String email) {
+<b class="fc">&nbsp;        this.email = email;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public String getPassword() {
+<b class="fc">&nbsp;        return password;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setPassword(String password) {
+<b class="fc">&nbsp;        this.password = password;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;UserCard&gt; getUserCards() {
+<b class="nc">&nbsp;        return userCards;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setUserCards(List&lt;UserCard&gt; userCards) {
+<b class="nc">&nbsp;        this.userCards = userCards;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @JsonIgnore
+&nbsp;    public List&lt;Account&gt; getFriends() {
+<b class="fc">&nbsp;        return userFriends;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setFriends(List&lt;Account&gt; userFriends) {
+<b class="nc">&nbsp;        this.userFriends = userFriends;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @JsonIgnore
+&nbsp;    public List&lt;Account&gt; getIncomingRequests() {
+<b class="fc">&nbsp;        return incomingRequests;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setIncomingRequests(List&lt;Account&gt; incomingRequests) {
+<b class="nc">&nbsp;        this.incomingRequests = incomingRequests;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @JsonIgnore
+&nbsp;    public List&lt;Account&gt; getOutgoingRequests() {
+<b class="fc">&nbsp;        return outgoingRequests;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    public void setOutgoingRequests(List&lt;Account&gt; outgoingRequests) {
+<b class="nc">&nbsp;        this.outgoingRequests = outgoingRequests;</b>
+&nbsp;
+&nbsp;    }
+&nbsp;
+&nbsp;    public List&lt;DisplayCards&gt; getDisplayCards() {
+<b class="fc">&nbsp;        return displayCard;</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-04-20 20:13</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">login_exp</string>
+    <string name="welcomeText">WELCOME TO THE LOGIN APP</string>
+    <string name="signup">Sign Up</string>
+    <string name="password">Enter Password</string>
+    <string name="sign_up_button">Sign Up</string>
+    <string name="username">Enter Username</string>
+    <string name="password_hint">type here</string>
+    <string name="login_button">LOGIN</string>
+</resources>

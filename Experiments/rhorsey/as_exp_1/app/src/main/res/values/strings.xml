@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">hello_android_1</string>
+    <string name="here">HERE</string>
+    <string name="comes">COMES</string>
+    <string name="the">THE</string>
+    <string name="boom">BOOM</string>
+    <string name="my_button">my button</string>
+</resources>

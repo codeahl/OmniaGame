@@ -1,0 +1,168 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > XP</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">edu.iastate.coms309.xp</a>
+</div>
+
+<h1>Coverage Summary for Class: XP (edu.iastate.coms309.xp)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">XP</td>
+<td class="coverageStat">
+  <span class="percent">
+    8.3%
+  </span>
+  <span class="absValue">
+    (1/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    6.2%
+  </span>
+  <span class="absValue">
+    (1/16)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">XP$HibernateInstantiator$7VtWQo6f</td>
+  </tr>
+  <tr>
+    <td class="name">XP$HibernateProxy$CTq0PvIv</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    8.3%
+  </span>
+  <span class="absValue">
+    (1/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    6.2%
+  </span>
+  <span class="absValue">
+    (1/16)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package edu.iastate.coms309.xp;
+&nbsp;
+&nbsp;import edu.iastate.coms309.account.Account;
+&nbsp;import jakarta.persistence.*;
+&nbsp;
+&nbsp;@Entity
+&nbsp;@Table(name = &quot;xp&quot;)
+&nbsp;public class XP {
+&nbsp;
+&nbsp;    @Id
+&nbsp;    @GeneratedValue(strategy = GenerationType.IDENTITY)
+&nbsp;    private Long id;
+&nbsp;
+&nbsp;    @OneToOne
+&nbsp;    @JoinColumn(name = &quot;user_id&quot;, referencedColumnName = &quot;id&quot;)
+&nbsp;    private Account user;
+&nbsp;
+&nbsp;    @Column(name = &quot;current_xp&quot;)
+&nbsp;    private int currentXP;
+&nbsp;
+&nbsp;    @Column(name = &quot;xp_to_next_level&quot;)
+&nbsp;    private int xpToNextLevel;
+&nbsp;
+&nbsp;    @Column(name = &quot;level&quot;)
+&nbsp;    private int level;
+&nbsp;
+<b class="fc">&nbsp;    public XP() {}</b>
+&nbsp;
+<b class="nc">&nbsp;    public XP(Account user, int currentXP, int xpToNextLevel, int level) {</b>
+<b class="nc">&nbsp;        this.user = user;</b>
+<b class="nc">&nbsp;        this.currentXP = currentXP;</b>
+<b class="nc">&nbsp;        this.xpToNextLevel = xpToNextLevel;</b>
+<b class="nc">&nbsp;        this.level = level;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    // Getters/Setters
+<b class="nc">&nbsp;    public Long getId() { return id; }</b>
+<b class="nc">&nbsp;    public void setId(Long id) { this.id = id; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public Account getUser() { return user; }</b>
+<b class="nc">&nbsp;    public void setUser(Account user) { this.user = user; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public int getCurrentXP() { return currentXP; }</b>
+<b class="nc">&nbsp;    public void setCurrentXP(int currentXP) { this.currentXP = currentXP; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public int getXpToNextLevel() { return xpToNextLevel; }</b>
+<b class="nc">&nbsp;    public void setXpToNextLevel(int xpToNextLevel) { this.xpToNextLevel = xpToNextLevel; }</b>
+&nbsp;
+<b class="nc">&nbsp;    public int getLevel() { return level; }</b>
+<b class="nc">&nbsp;    public void setLevel(int level) { this.level = level; }</b>
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-04-20 20:13</div>
+</div>
+</body>
+</html>

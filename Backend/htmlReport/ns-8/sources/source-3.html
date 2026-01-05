@@ -1,0 +1,463 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > MapWebsockets</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">edu.iastate.coms309.websockets</a>
+</div>
+
+<h1>Coverage Summary for Class: MapWebsockets (edu.iastate.coms309.websockets)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">MapWebsockets</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    46.2%
+  </span>
+  <span class="absValue">
+    (6/13)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/44)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    4.9%
+  </span>
+  <span class="absValue">
+    (8/162)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package edu.iastate.coms309.websockets;
+&nbsp;
+&nbsp;import java.io.IOException;
+&nbsp;import java.util.Hashtable;
+&nbsp;import java.util.List;
+&nbsp;import java.util.Map;
+&nbsp;import java.util.Random;
+&nbsp;
+&nbsp;import edu.iastate.coms309.account.Account;
+&nbsp;import edu.iastate.coms309.account.AccountRepository;
+&nbsp;import edu.iastate.coms309.card.Card;
+&nbsp;import edu.iastate.coms309.card.CardRepository;
+&nbsp;import edu.iastate.coms309.dot.MapDot;
+&nbsp;import edu.iastate.coms309.dot.DotRepository;
+&nbsp;import edu.iastate.coms309.usercard.UserCard;
+&nbsp;import edu.iastate.coms309.usercard.UserCardRepository;
+&nbsp;import jakarta.websocket.OnClose;
+&nbsp;import jakarta.websocket.OnError;
+&nbsp;import jakarta.websocket.OnMessage;
+&nbsp;import jakarta.websocket.OnOpen;
+&nbsp;import jakarta.websocket.Session;
+&nbsp;import jakarta.websocket.server.PathParam;
+&nbsp;import jakarta.websocket.server.ServerEndpoint;
+&nbsp;
+&nbsp;import org.slf4j.Logger;
+&nbsp;import org.slf4j.LoggerFactory;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.stereotype.Controller;
+&nbsp;
+&nbsp;@Controller
+&nbsp;@ServerEndpoint(&quot;/map/{username}&quot;)
+<b class="fc">&nbsp;public class MapWebsockets {</b>
+&nbsp;
+&nbsp;    private static DotRepository dotRepository;
+&nbsp;    private static AccountRepository accountRepository;
+&nbsp;    private static CardRepository cardRepository;
+&nbsp;    private static UserCardRepository userCardRepository;
+&nbsp;
+&nbsp;    // Store all socket session and their corresponding username
+<b class="fc">&nbsp;    private static Map&lt;Session, String&gt; sessionUsernameMap = new Hashtable&lt;&gt;();</b>
+<b class="fc">&nbsp;    private static Map&lt;String, Session&gt; usernameSessionMap = new Hashtable&lt;&gt;();</b>
+&nbsp;
+&nbsp;    // server side logger
+<b class="fc">&nbsp;    private final Logger logger = LoggerFactory.getLogger(MapWebsockets.class);</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    public void setDotRepository(DotRepository repo) {
+<b class="fc">&nbsp;        MapWebsockets.dotRepository = repo;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    public void setAccountRepository(AccountRepository repo) {
+<b class="fc">&nbsp;        MapWebsockets.accountRepository = repo;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    public void setCardRepository(CardRepository repo) {
+<b class="fc">&nbsp;        MapWebsockets.cardRepository = repo;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    public void setUserCardRepository(UserCardRepository repo) {
+<b class="fc">&nbsp;        MapWebsockets.userCardRepository = repo;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * This method is called when a new WebSocket connection is established.
+&nbsp;     *
+&nbsp;     * @param session  represents the WebSocket session for the connected user.
+&nbsp;     * @param username username specified in path parameter.
+&nbsp;     */
+&nbsp;    @OnOpen
+&nbsp;    public void onOpen(Session session, @PathParam(&quot;username&quot;) String username) throws IOException {
+&nbsp;        // server side log
+<b class="nc">&nbsp;        logger.info(&quot;[onOpen] &quot; + username);</b>
+&nbsp;
+&nbsp;        // Handle the case of a duplicate username
+<b class="nc">&nbsp;        if (usernameSessionMap.containsKey(username)) {</b>
+<b class="nc">&nbsp;            session.getBasicRemote().sendText(&quot;Username already exists&quot;);</b>
+&nbsp;            session.close();
+&nbsp;        } else {
+&nbsp;            // map current session with username
+<b class="nc">&nbsp;            sessionUsernameMap.put(session, username);</b>
+<b class="nc">&nbsp;            usernameSessionMap.put(username, session);</b>
+&nbsp;
+&nbsp;            // Check total number of dots and create new ones if needed
+<b class="nc">&nbsp;            if (dotRepository != null) {</b>
+<b class="nc">&nbsp;                List&lt;MapDot&gt; allDots = dotRepository.findAll();</b>
+<b class="nc">&nbsp;                if (allDots.size() &lt; 10) {</b>
+&nbsp;                    // Create 1-2 new dots
+<b class="nc">&nbsp;                    Random rand = new Random();</b>
+<b class="nc">&nbsp;                    int numNewDots = rand.nextInt(2) + 1; // Randomly choose 1 or 2</b>
+&nbsp;                    
+<b class="nc">&nbsp;                    for (int i = 0; i &lt; numNewDots &amp;&amp; allDots.size() + i &lt; 10; i++) {</b>
+&nbsp;                        // Generate random coordinates around Iowa State
+<b class="nc">&nbsp;                        double latitude = 42.0266 + (rand.nextDouble() * 0.02 - 0.01); // ±0.01 degrees</b>
+<b class="nc">&nbsp;                        double longitude = -93.6466 + (rand.nextDouble() * 0.02 - 0.01); // ±0.01 degrees</b>
+&nbsp;                        
+&nbsp;                        // Create the dot
+<b class="nc">&nbsp;                        MapDot newDot = new MapDot();</b>
+<b class="nc">&nbsp;                        newDot.setLatitude(latitude);</b>
+<b class="nc">&nbsp;                        newDot.setLongitude(longitude);</b>
+&nbsp;                        
+&nbsp;                        // Set rarity and card
+<b class="nc">&nbsp;                        int cardOdds = rand.nextInt(50);</b>
+&nbsp;                        Card card;
+<b class="nc">&nbsp;                        if (cardOdds &lt; 29) {        // Common</b>
+<b class="nc">&nbsp;                            int choiceOfCard = rand.nextInt(50) + 1;</b>
+<b class="nc">&nbsp;                            newDot.setAvailableTrue();</b>
+<b class="nc">&nbsp;                            newDot.setRarity(&#39;C&#39;);</b>
+<b class="nc">&nbsp;                            card = cardRepository.findByDex(choiceOfCard)</b>
+<b class="nc">&nbsp;                                    .orElseThrow(() -&gt; new RuntimeException(&quot;Card not found&quot;));</b>
+<b class="nc">&nbsp;                            newDot.setCard(card.getDex());</b>
+<b class="nc">&nbsp;                        } else if (cardOdds &lt; 42) { // Uncommon</b>
+<b class="nc">&nbsp;                            int choiceOfCard = rand.nextInt(25) + 51;</b>
+<b class="nc">&nbsp;                            newDot.setAvailableTrue();</b>
+<b class="nc">&nbsp;                            newDot.setRarity(&#39;U&#39;);</b>
+<b class="nc">&nbsp;                            card = cardRepository.findByDex(choiceOfCard)</b>
+<b class="nc">&nbsp;                                    .orElseThrow(() -&gt; new RuntimeException(&quot;Card not found&quot;));</b>
+<b class="nc">&nbsp;                            newDot.setCard(card.getDex());</b>
+<b class="nc">&nbsp;                        } else if (cardOdds &lt; 49) { // Rare</b>
+<b class="nc">&nbsp;                            int choiceOfCard = rand.nextInt(20) + 76;</b>
+<b class="nc">&nbsp;                            newDot.setAvailableTrue();</b>
+<b class="nc">&nbsp;                            newDot.setRarity(&#39;R&#39;);</b>
+<b class="nc">&nbsp;                            card = cardRepository.findByDex(choiceOfCard)</b>
+<b class="nc">&nbsp;                                    .orElseThrow(() -&gt; new RuntimeException(&quot;Card not found&quot;));</b>
+<b class="nc">&nbsp;                            newDot.setCard(card.getDex());</b>
+&nbsp;                        } else {                    // Legendary
+<b class="nc">&nbsp;                            int choiceOfCard = rand.nextInt(5) + 96;</b>
+<b class="nc">&nbsp;                            newDot.setAvailableTrue();</b>
+<b class="nc">&nbsp;                            newDot.setRarity(&#39;L&#39;);</b>
+<b class="nc">&nbsp;                            card = cardRepository.findByDex(choiceOfCard)</b>
+<b class="nc">&nbsp;                                    .orElseThrow(() -&gt; new RuntimeException(&quot;Card not found&quot;));</b>
+<b class="nc">&nbsp;                            newDot.setCard(card.getDex());</b>
+&nbsp;                        }
+&nbsp;                        
+<b class="nc">&nbsp;                        dotRepository.save(newDot);</b>
+<b class="nc">&nbsp;                        logger.info(&quot;Created new dot at ({}, {}) with rarity {}&quot;, </b>
+<b class="nc">&nbsp;                                  latitude, longitude, newDot.getRarity());</b>
+&nbsp;                        
+&nbsp;                        // Notify all clients about the new dot
+<b class="nc">&nbsp;                        String response = String.format(</b>
+&nbsp;                            &quot;{\&quot;action\&quot;:\&quot;CARD_APPEARED\&quot;,\&quot;cardId\&quot;:%d,\&quot;cardName\&quot;:\&quot;%s\&quot;,\&quot;latitude\&quot;:%.6f,\&quot;longitude\&quot;:%.6f,\&quot;rarity\&quot;:\&quot;%c\&quot;}&quot;,
+<b class="nc">&nbsp;                            newDot.getCard(), card.getName(), latitude, longitude, newDot.getRarity()</b>
+&nbsp;                        );
+<b class="nc">&nbsp;                        for (Session s : sessionUsernameMap.keySet()) {</b>
+<b class="nc">&nbsp;                            s.getBasicRemote().sendText(response);</b>
+&nbsp;                        }
+&nbsp;                    }
+&nbsp;                }
+&nbsp;            } else {
+<b class="nc">&nbsp;                logger.error(&quot;DotRepository is null!&quot;);</b>
+<b class="nc">&nbsp;                session.getBasicRemote().sendText(&quot;Server error: repositories not initialized&quot;);</b>
+&nbsp;                session.close();
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    public void dotCreate(double latitude, double longitude) {
+<b class="nc">&nbsp;        MapDot newDot = new MapDot();</b>
+<b class="nc">&nbsp;        newDot.setLatitude(latitude);</b>
+<b class="nc">&nbsp;        newDot.setLongitude(longitude);</b>
+<b class="nc">&nbsp;        Random rand = new Random();</b>
+<b class="nc">&nbsp;        int cardOdds = rand.nextInt(50);</b>
+<b class="nc">&nbsp;        if (cardOdds &lt; 29)  {        /// Common</b>
+<b class="nc">&nbsp;            int choiceOfCard = rand.nextInt(50) + 1;</b>
+<b class="nc">&nbsp;            newDot.setAvailableTrue();</b>
+<b class="nc">&nbsp;            newDot.setRarity(&#39;C&#39;);</b>
+<b class="nc">&nbsp;            Card card = cardRepository.findByDex(choiceOfCard)</b>
+<b class="nc">&nbsp;                    .orElseThrow(() -&gt; new RuntimeException(&quot;Card not found&quot;));</b>
+<b class="nc">&nbsp;            newDot.setCard(card.getDex());</b>
+&nbsp;        }
+<b class="nc">&nbsp;        else if (cardOdds &lt; 42) {      /// Uncommon</b>
+<b class="nc">&nbsp;            int choiceOfCard = rand.nextInt(25) + 51;</b>
+<b class="nc">&nbsp;            newDot.setAvailableTrue();</b>
+<b class="nc">&nbsp;            newDot.setRarity(&#39;U&#39;);</b>
+<b class="nc">&nbsp;            Card card = cardRepository.findByDex(choiceOfCard)</b>
+<b class="nc">&nbsp;                    .orElseThrow(() -&gt; new RuntimeException(&quot;Card not found&quot;));</b>
+<b class="nc">&nbsp;            newDot.setCard(card.getDex());</b>
+&nbsp;        }
+<b class="nc">&nbsp;        else if (cardOdds &lt; 49) {     /// Rare</b>
+<b class="nc">&nbsp;            int choiceOfCard = rand.nextInt(20) + 76;</b>
+<b class="nc">&nbsp;            newDot.setAvailableTrue();</b>
+<b class="nc">&nbsp;            newDot.setRarity(&#39;R&#39;);</b>
+<b class="nc">&nbsp;            Card card = cardRepository.findByDex(choiceOfCard)</b>
+<b class="nc">&nbsp;                    .orElseThrow(() -&gt; new RuntimeException(&quot;Card not found&quot;));</b>
+<b class="nc">&nbsp;            newDot.setCard(card.getDex());</b>
+&nbsp;        }
+&nbsp;        else {                  /// Legendary
+<b class="nc">&nbsp;            int choiceOfCard = rand.nextInt(5) + 96;</b>
+<b class="nc">&nbsp;            newDot.setAvailableTrue();</b>
+<b class="nc">&nbsp;            newDot.setRarity(&#39;L&#39;);</b>
+<b class="nc">&nbsp;            Card card = cardRepository.findByDex(choiceOfCard)</b>
+<b class="nc">&nbsp;                    .orElseThrow(() -&gt; new RuntimeException(&quot;Card not found&quot;));</b>
+<b class="nc">&nbsp;            newDot.setCard(card.getDex());</b>
+&nbsp;        }
+<b class="nc">&nbsp;        dotRepository.save(newDot);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @OnMessage
+&nbsp;    public void onMessage(Session session, String message) throws IOException {
+&nbsp;        try {
+&nbsp;            // Parse the message (format: &quot;COLLECT_CARD:userId:cardId:latitude:longitude&quot;)
+<b class="nc">&nbsp;            String[] parts = message.split(&quot;:&quot;);</b>
+<b class="nc">&nbsp;            if (parts.length == 5 &amp;&amp; &quot;COLLECT_CARD&quot;.equals(parts[0])) {</b>
+<b class="nc">&nbsp;                Long userId = Long.parseLong(parts[1]);</b>
+<b class="nc">&nbsp;                Long cardId = Long.parseLong(parts[2]);</b>
+<b class="nc">&nbsp;                double latitude = Double.parseDouble(parts[3]);</b>
+<b class="nc">&nbsp;                double longitude = Double.parseDouble(parts[4]);</b>
+&nbsp;                
+<b class="nc">&nbsp;                logger.info(&quot;Attempting to collect card at location: ({}, {})&quot;, latitude, longitude);</b>
+&nbsp;                
+&nbsp;                // Find the dot at this location
+<b class="nc">&nbsp;                List&lt;MapDot&gt; dots = dotRepository.findAll();</b>
+<b class="nc">&nbsp;                MapDot targetDot = null;</b>
+<b class="nc">&nbsp;                for (MapDot dot : dots) {</b>
+<b class="nc">&nbsp;                    if (Math.abs(dot.getLatitude() - latitude) &lt; 0.0001 &amp;&amp; </b>
+<b class="nc">&nbsp;                        Math.abs(dot.getLongitude() - longitude) &lt; 0.0001) {</b>
+<b class="nc">&nbsp;                        targetDot = dot;</b>
+<b class="nc">&nbsp;                        logger.info(&quot;Found dot with ID: {} at location: ({}, {})&quot;, </b>
+<b class="nc">&nbsp;                            dot.getId(), dot.getLatitude(), dot.getLongitude());</b>
+&nbsp;                        break;
+&nbsp;                    }
+&nbsp;                }
+&nbsp;                
+<b class="nc">&nbsp;                if (targetDot != null &amp;&amp; targetDot.isAvailable()) {</b>
+<b class="nc">&nbsp;                    logger.info(&quot;Dot is available for collection. Adding to user&#39;s collection...&quot;);</b>
+&nbsp;                    
+&nbsp;                    // Add card to user&#39;s collection
+<b class="nc">&nbsp;                    UserCard userCard = new UserCard();</b>
+<b class="nc">&nbsp;                    userCard.setAccount(accountRepository.findById(userId)</b>
+<b class="nc">&nbsp;                            .orElseThrow(() -&gt; new RuntimeException(&quot;Account not found&quot;)));</b>
+<b class="nc">&nbsp;                    userCard.setCard(cardRepository.findByDex(targetDot.getCard())</b>
+<b class="nc">&nbsp;                            .orElseThrow(() -&gt; new RuntimeException(&quot;Card not found&quot;)));</b>
+<b class="nc">&nbsp;                    userCardRepository.save(userCard);</b>
+<b class="nc">&nbsp;                    logger.info(&quot;Card added to user&#39;s collection&quot;);</b>
+&nbsp;                    
+&nbsp;                    // Delete the dot from the database
+<b class="nc">&nbsp;                    logger.info(&quot;Attempting to delete dot with ID: {}&quot;, targetDot.getId());</b>
+<b class="nc">&nbsp;                    dotRepository.delete(targetDot);</b>
+<b class="nc">&nbsp;                    logger.info(&quot;Dot deleted from database&quot;);</b>
+&nbsp;                    
+&nbsp;                    // Verify deletion
+<b class="nc">&nbsp;                    if (dotRepository.findById(targetDot.getId()).isEmpty()) {</b>
+<b class="nc">&nbsp;                        logger.info(&quot;Verification: Dot successfully deleted&quot;);</b>
+&nbsp;                    } else {
+<b class="nc">&nbsp;                        logger.error(&quot;Verification: Dot still exists in database!&quot;);</b>
+&nbsp;                    }
+&nbsp;                    
+&nbsp;                    // Notify all clients with JSON format
+<b class="nc">&nbsp;                    String response = String.format(</b>
+&nbsp;                        &quot;{\&quot;action\&quot;:\&quot;CARD_COLLECTED\&quot;,\&quot;cardId\&quot;:%d,\&quot;collectorUserId\&quot;:%d}&quot;,
+<b class="nc">&nbsp;                        targetDot.getCard(), userId</b>
+&nbsp;                    );
+<b class="nc">&nbsp;                    for (Session s : sessionUsernameMap.keySet()) {</b>
+<b class="nc">&nbsp;                        s.getBasicRemote().sendText(response);</b>
+&nbsp;                    }
+<b class="nc">&nbsp;                    logger.info(&quot;Notified all clients of card collection&quot;);</b>
+&nbsp;                } else {
+<b class="nc">&nbsp;                    logger.warn(&quot;Dot not found or not available for collection&quot;);</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;        } catch (Exception e) {
+<b class="nc">&nbsp;            logger.error(&quot;Error processing message: &quot; + e.getMessage(), e);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    public void dotCollect(Session session, Long aid, Long dot, int cid) throws IOException {
+<b class="nc">&nbsp;        MapDot thisDot = dotRepository.findById(dot)</b>
+<b class="nc">&nbsp;                .orElseThrow(() -&gt; new RuntimeException(&quot;Dot not found&quot;));</b>
+<b class="nc">&nbsp;        String username = sessionUsernameMap.get(session);</b>
+<b class="nc">&nbsp;        logger.info(&quot;[dotCollected] &quot; + username + &quot; collected card with ID: &quot; + dot);</b>
+&nbsp;        
+&nbsp;        // Add card to user&#39;s collection
+<b class="nc">&nbsp;        UserCard userCard = new UserCard();</b>
+<b class="nc">&nbsp;        userCard.setAccount(accountRepository.findById(aid)</b>
+<b class="nc">&nbsp;                .orElseThrow(() -&gt; new RuntimeException(&quot;Account not found&quot;)));</b>
+<b class="nc">&nbsp;        userCard.setCard(cardRepository.findByDex(cid)</b>
+<b class="nc">&nbsp;                .orElseThrow(() -&gt; new RuntimeException(&quot;Card not found&quot;)));</b>
+<b class="nc">&nbsp;        userCardRepository.save(userCard);</b>
+&nbsp;        
+&nbsp;        // Delete the dot from the database
+<b class="nc">&nbsp;        dotRepository.delete(thisDot);</b>
+&nbsp;        
+&nbsp;        // Notify all clients with JSON format
+<b class="nc">&nbsp;        String response = String.format(</b>
+&nbsp;            &quot;{\&quot;action\&quot;:\&quot;CARD_COLLECTED\&quot;,\&quot;cardId\&quot;:%d,\&quot;collectorUserId\&quot;:%d}&quot;,
+<b class="nc">&nbsp;            cid, aid</b>
+&nbsp;        );
+<b class="nc">&nbsp;        for (Session s : sessionUsernameMap.keySet()) {</b>
+<b class="nc">&nbsp;            s.getBasicRemote().sendText(response);</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Handles the closure of a WebSocket connection.
+&nbsp;     *
+&nbsp;     * @param session The WebSocket session that is being closed.
+&nbsp;     */
+&nbsp;    @OnClose
+&nbsp;    public void onClose(Session session) throws IOException {
+&nbsp;
+&nbsp;        // get the username from session-username mapping
+<b class="nc">&nbsp;        String username = sessionUsernameMap.get(session);</b>
+&nbsp;
+&nbsp;        // server side log
+<b class="nc">&nbsp;        logger.info(&quot;[onClose] &quot; + username);</b>
+&nbsp;
+&nbsp;        // remove user from memory mappings
+<b class="nc">&nbsp;        sessionUsernameMap.remove(session);</b>
+<b class="nc">&nbsp;        usernameSessionMap.remove(username);</b>
+&nbsp;
+&nbsp;    }
+&nbsp;
+&nbsp;    /**
+&nbsp;     * Handles WebSocket errors that occur during the connection.
+&nbsp;     *
+&nbsp;     * @param session   The WebSocket session where the error occurred.
+&nbsp;     * @param throwable The Throwable representing the error condition.
+&nbsp;     */
+&nbsp;    @OnError
+&nbsp;    public void onError(Session session, Throwable throwable) {
+&nbsp;
+&nbsp;        // get the username from session-username mapping
+<b class="nc">&nbsp;        String username = sessionUsernameMap.get(session);</b>
+&nbsp;
+&nbsp;        // do error handling here
+<b class="nc">&nbsp;        logger.info(&quot;[onError]&quot; + username + &quot;: &quot; + throwable.getMessage());</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;    private void addToAccount(Long aid, Long did, Long cid) {
+<b class="nc">&nbsp;        MapDot dot = dotRepository.findById(did)</b>
+<b class="nc">&nbsp;                .orElseThrow(() -&gt; new RuntimeException(&quot;Dot not found&quot;));</b>
+<b class="nc">&nbsp;        Account account = accountRepository.findById(aid)</b>
+<b class="nc">&nbsp;                .orElseThrow(() -&gt; new RuntimeException(&quot;Account not found&quot;));</b>
+<b class="nc">&nbsp;        Card card = cardRepository.findById(cid)</b>
+<b class="nc">&nbsp;                .orElseThrow(() -&gt; new RuntimeException(&quot;Card not found&quot;));</b>
+<b class="nc">&nbsp;        UserCard userCard = new UserCard();</b>
+<b class="nc">&nbsp;        userCard.setAccount(account);</b>
+<b class="nc">&nbsp;        userCard.setCard(card);</b>
+<b class="nc">&nbsp;        userCardRepository.save(userCard);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;
+&nbsp;}
+&nbsp;
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-04-20 20:13</div>
+</div>
+</body>
+</html>

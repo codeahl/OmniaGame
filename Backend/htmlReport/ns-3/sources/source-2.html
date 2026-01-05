@@ -1,0 +1,205 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>Coverage Report > CardController</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope:     <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">edu.iastate.coms309.card</a>
+</div>
+
+<h1>Coverage Summary for Class: CardController (edu.iastate.coms309.card)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+</tr>
+<tr>
+  <td class="name">CardController</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    22.2%
+  </span>
+  <span class="absValue">
+    (2/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    12.5%
+  </span>
+  <span class="absValue">
+    (1/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    12.5%
+  </span>
+  <span class="absValue">
+    (4/32)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package edu.iastate.coms309.card;
+&nbsp;
+&nbsp;import edu.iastate.coms309.usercard.UserCard;
+&nbsp;import edu.iastate.coms309.usercard.UserCardRepository;
+&nbsp;import org.springframework.beans.factory.annotation.Autowired;
+&nbsp;import org.springframework.web.bind.annotation.*;
+&nbsp;import java.util.List;
+&nbsp;import org.springframework.data.domain.Sort;
+&nbsp;
+&nbsp;@RestController
+&nbsp;@RequestMapping(&quot;/api/cards&quot;)
+<b class="fc">&nbsp;public class CardController {</b>
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private CardRepository cardRepository;
+&nbsp;
+&nbsp;    @Autowired
+&nbsp;    private UserCardRepository userCardRepository;
+&nbsp;
+&nbsp;    @GetMapping
+&nbsp;    public List&lt;Card&gt; getAllCards() {
+<b class="nc">&nbsp;        return cardRepository.findAll();</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/{id}&quot;)
+&nbsp;    public Card getCard(@PathVariable Long id) {
+<b class="nc">&nbsp;        return cardRepository.findById(id)</b>
+<b class="nc">&nbsp;                .orElseThrow(() -&gt; new RuntimeException(&quot;Card not found&quot;));</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/{id}/accounts&quot;)
+&nbsp;    public List&lt;UserCard&gt; getAccountsByCard(@PathVariable Long id) {
+<b class="nc">&nbsp;        return userCardRepository.findByCardId(id);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @PostMapping
+&nbsp;    public Card createCard(@RequestBody Card card) {
+<b class="pc">&nbsp;        if (card == null) {</b>
+<b class="nc">&nbsp;            throw new RuntimeException(&quot;No Card Entered&quot;);</b>
+&nbsp;        }
+<b class="fc">&nbsp;        cardRepository.save(card);</b>
+<b class="fc">&nbsp;        return card;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @PutMapping(&quot;/{id}&quot;)
+&nbsp;    public Card updateCard(@PathVariable Long id, @RequestBody Card request) {
+<b class="nc">&nbsp;        Card card = cardRepository.findById(id)</b>
+<b class="nc">&nbsp;                .orElseThrow(() -&gt; new RuntimeException(&quot;Card not found&quot;));</b>
+<b class="nc">&nbsp;        card.setDex(request.getDex());</b>
+<b class="nc">&nbsp;        card.setHealth(request.getHealth());</b>
+<b class="nc">&nbsp;        card.setName(request.getName());</b>
+<b class="nc">&nbsp;        card.setRarity(request.getRarity());</b>
+<b class="nc">&nbsp;        cardRepository.save(card);</b>
+<b class="nc">&nbsp;        return card;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @DeleteMapping(&quot;/{id}&quot;)
+&nbsp;    public void deleteCard(@PathVariable Long id) {
+<b class="nc">&nbsp;        Card card = cardRepository.findById(id)</b>
+<b class="nc">&nbsp;                .orElseThrow(() -&gt; new RuntimeException(&quot;Card not found&quot;));</b>
+<b class="nc">&nbsp;        cardRepository.delete(card);</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/search&quot;)
+&nbsp;    public List&lt;Card&gt; searchCards(
+&nbsp;            @RequestParam String name,
+&nbsp;            @RequestParam(required = false, defaultValue = &quot;asc&quot;) String order) {
+&nbsp;
+<b class="nc">&nbsp;        Sort sort = order.equalsIgnoreCase(&quot;desc&quot;)</b>
+<b class="nc">&nbsp;                ? Sort.by(Sort.Order.desc(&quot;name&quot;))</b>
+<b class="nc">&nbsp;                : Sort.by(Sort.Order.asc(&quot;name&quot;));</b>
+&nbsp;
+<b class="nc">&nbsp;        List&lt;Card&gt; cards = cardRepository.findByNameLike(name);</b>
+<b class="nc">&nbsp;        cards.sort(sort.getOrderFor(&quot;name&quot;).isDescending() ?</b>
+<b class="nc">&nbsp;                (c1, c2) -&gt; c2.getName().compareToIgnoreCase(c1.getName()) :</b>
+<b class="nc">&nbsp;                (c1, c2) -&gt; c1.getName().compareToIgnoreCase(c2.getName()));</b>
+&nbsp;
+<b class="nc">&nbsp;        return cards;</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    @GetMapping(&quot;/sorted&quot;)
+&nbsp;    public List&lt;Card&gt; getSortedCards(@RequestParam(required = false, defaultValue = &quot;asc&quot;) String order) {
+<b class="nc">&nbsp;        Sort sort = order.equalsIgnoreCase(&quot;desc&quot;)</b>
+<b class="nc">&nbsp;                ? Sort.by(Sort.Order.desc(&quot;name&quot;))</b>
+<b class="nc">&nbsp;                : Sort.by(Sort.Order.asc(&quot;name&quot;));</b>
+&nbsp;
+<b class="nc">&nbsp;        return cardRepository.findAll(sort);</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2025-04-20 20:13</div>
+</div>
+</body>
+</html>

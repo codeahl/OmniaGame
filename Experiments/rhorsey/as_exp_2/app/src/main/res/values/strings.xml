@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">android_self_counter</string>
+    <string name="counter">NUMBER OF ACCOUNTS:</string>
+    <string name="counter_up">Increase</string>
+    <string name="counter_down">Decrease</string>
+    <string name="view_only_button">HIDE COUNTERS</string>
+    <string name="number_accounts">0</string>
+    <string name="buttons_display">SHOW COUNTERS</string>
+    <string name="error_occurred">Error occurred</string>
+</resources>

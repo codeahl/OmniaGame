@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProfileCustomActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.frontend</a> &gt; <span class="el_source">ProfileCustomActivity.java</span></div><h1>ProfileCustomActivity.java</h1><pre class="source lang-java linenums">package com.example.frontend;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+
+import android.annotation.SuppressLint;
+import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import com.android.volley.AuthFailureError;
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonArrayRequest;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.android.volley.toolbox.StringRequest;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.textfield.TextInputEditText;
+
+<span class="nc" id="L37">public class ProfileCustomActivity extends AppCompatActivity {</span>
+
+    private static String URL_JSON_OBJECT;
+    private String newUsername;
+    private String newPassword;
+    private TextView usernameAndId;
+    private TextView msgResponse;
+    private String username;
+    private String userEmail;
+    private String password;
+    private int userId;
+    String profUserAndId;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="nc" id="L52">        super.onCreate(savedInstanceState);</span>
+<span class="nc" id="L53">        setContentView(R.layout.activity_profile_custom);</span>
+
+<span class="nc" id="L55">        usernameAndId = findViewById(R.id.id_input_edt);</span>
+
+<span class="nc" id="L57">        userId = getIntent().getIntExtra(&quot;USER_ID&quot;, -1);</span>
+<span class="nc" id="L58">        URL_JSON_OBJECT = &quot;http://coms-3090-045.class.las.iastate.edu:8080/api/accounts/&quot; +userId;</span>
+<span class="nc" id="L59">        setUserEmailAndPass(userId);</span>
+<span class="nc" id="L60">        username = getIntent().getStringExtra(&quot;USERNAME&quot;);</span>
+<span class="nc" id="L61">        msgResponse = findViewById(R.id.jsonGET);</span>
+<span class="nc" id="L62">        usernameAndId.setText(username + &quot; #&quot; + userId);</span>
+<span class="nc" id="L63">        Button deleteButton = findViewById(R.id.delete_button);</span>
+<span class="nc" id="L64">        Button getButton = findViewById(R.id.get_button);</span>
+<span class="nc" id="L65">        Button editPasswordButton = findViewById(R.id.edit_password);</span>
+<span class="nc" id="L66">        Button generateCardButton = findViewById(R.id.generateCard);</span>
+<span class="nc" id="L67">        MaterialButton backButton = findViewById(R.id.backButton);</span>
+<span class="nc" id="L68">        loadCards();</span>
+<span class="nc" id="L69">        backButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L70">            Intent intent = new Intent(ProfileCustomActivity.this, HomeActivity.class);</span>
+<span class="nc" id="L71">            intent.putExtra(&quot;USER_ID&quot;, userId);</span>
+<span class="nc" id="L72">            intent.putExtra(&quot;USERNAME&quot;, username);</span>
+<span class="nc" id="L73">            startActivity(intent);</span>
+<span class="nc" id="L74">            finish();</span>
+<span class="nc" id="L75">        });</span>
+
+<span class="nc" id="L77">        deleteButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L78">            String userID = usernameAndId.getText().toString().trim();</span>
+<span class="nc bnc" id="L79" title="All 2 branches missed.">            if (!userID.isEmpty()) {</span>
+<span class="nc" id="L80">                deleteAccount(userID);</span>
+            } else {
+<span class="nc" id="L82">                Toast.makeText(this, &quot;Please enter an account ID&quot;, Toast.LENGTH_SHORT).show();</span>
+            }
+<span class="nc" id="L84">        });</span>
+<span class="nc" id="L85">        editPasswordButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L86">            View dialogView = getLayoutInflater().inflate(R.layout.dialog_edit_password, null);</span>
+
+<span class="nc" id="L88">            AlertDialog.Builder builder = new AlertDialog.Builder(this);</span>
+<span class="nc" id="L89">            AlertDialog dialog = builder.setView(dialogView).create();</span>
+
+            // Make dialog background semi-transparent
+<span class="nc bnc" id="L92" title="All 2 branches missed.">            if (dialog.getWindow() != null) {</span>
+<span class="nc" id="L93">                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));</span>
+<span class="nc" id="L94">                dialog.getWindow().setDimAmount(0.8f);</span>
+            }
+
+            // Get dialog views
+<span class="nc" id="L98">            TextInputEditText passwordInput = dialogView.findViewById(R.id.passwordInput);</span>
+<span class="nc" id="L99">            MaterialButton cancelButton = dialogView.findViewById(R.id.cancelButton);</span>
+<span class="nc" id="L100">            MaterialButton openChatButton = dialogView.findViewById(R.id.openChatButton);</span>
+<span class="nc" id="L101">            dialog.show();</span>
+
+            // Set up button clicks
+<span class="nc" id="L104">            cancelButton.setOnClickListener(b -&gt; dialog.dismiss());</span>
+
+<span class="nc" id="L106">            openChatButton.setOnClickListener(c -&gt; {</span>
+<span class="nc" id="L107">                newPassword = passwordInput.getText().toString().trim();</span>
+<span class="nc bnc" id="L108" title="All 2 branches missed.">                if (newPassword.isEmpty()) {</span>
+<span class="nc" id="L109">                    passwordInput.setError(&quot;Please enter a valid username&quot;);</span>
+<span class="nc" id="L110">                    newPassword = password; //if the username is blank, set it back to original username</span>
+<span class="nc" id="L111">                    return;</span>
+                }
+<span class="nc" id="L113">                password = newPassword;</span>
+<span class="nc" id="L114">                putRequest(userEmail, username, password);</span>
+
+<span class="nc" id="L116">            });</span>
+
+<span class="nc" id="L118">        });</span>
+<span class="nc" id="L119">        getButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L120">            View dialogView = getLayoutInflater().inflate(R.layout.dialog_edit_username, null);</span>
+
+<span class="nc" id="L122">            AlertDialog.Builder builder = new AlertDialog.Builder(this);</span>
+<span class="nc" id="L123">            AlertDialog dialog = builder.setView(dialogView).create();</span>
+
+            // Make dialog background semi-transparent
+<span class="nc bnc" id="L126" title="All 2 branches missed.">            if (dialog.getWindow() != null) {</span>
+<span class="nc" id="L127">                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));</span>
+<span class="nc" id="L128">                dialog.getWindow().setDimAmount(0.8f);</span>
+            }
+
+            // Get dialog views
+<span class="nc" id="L132">            TextInputEditText usernameInput = dialogView.findViewById(R.id.usernameInput);</span>
+<span class="nc" id="L133">            MaterialButton cancelButton = dialogView.findViewById(R.id.cancelButton);</span>
+<span class="nc" id="L134">            MaterialButton openChatButton = dialogView.findViewById(R.id.openChatButton);</span>
+<span class="nc" id="L135">            dialog.show();</span>
+
+            // Set up button clicks
+<span class="nc" id="L138">            cancelButton.setOnClickListener(b -&gt; dialog.dismiss());</span>
+
+<span class="nc" id="L140">            openChatButton.setOnClickListener(c -&gt; {</span>
+<span class="nc" id="L141">                newUsername = usernameInput.getText().toString().trim();</span>
+<span class="nc bnc" id="L142" title="All 2 branches missed.">                if (newUsername.isEmpty()) {</span>
+<span class="nc" id="L143">                    usernameInput.setError(&quot;Please enter a valid username&quot;);</span>
+<span class="nc" id="L144">                    newUsername = username; //if the username is blank, set it back to original username</span>
+<span class="nc" id="L145">                    return;</span>
+                }
+<span class="nc" id="L147">                username = newUsername;</span>
+<span class="nc" id="L148">                putRequest(userEmail, username, password);</span>
+<span class="nc" id="L149">                usernameAndId.setText(newUsername + &quot; #&quot; + userId);</span>
+
+<span class="nc" id="L151">            });</span>
+
+<span class="nc" id="L153">        });</span>
+<span class="nc" id="L154">        generateCardButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L155">            loadCards();</span>
+<span class="nc" id="L156">        });</span>
+<span class="nc" id="L157">    }</span>
+
+
+    private void deleteAccount(String accountId) {
+<span class="nc" id="L161">        StringRequest request = new StringRequest(</span>
+                Request.Method.DELETE,
+                URL_JSON_OBJECT,
+                response -&gt; {
+<span class="nc" id="L165">                    Toast.makeText(getApplicationContext(), &quot;Account &quot; + accountId + &quot; deleted successfully&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L166">                    msgResponse.setText(&quot;Account &quot; + accountId + &quot; deleted successfully&quot;);</span>
+<span class="nc" id="L167">                    usernameAndId.setText(&quot;&quot;);</span>
+<span class="nc" id="L168">                },</span>
+                error -&gt; {
+<span class="nc bnc" id="L170" title="All 2 branches missed.">                    Log.e(&quot;Volley Error&quot;, &quot;Error: &quot; + (error.getMessage() != null ? error.getMessage() : &quot;Unknown error&quot;));</span>
+<span class="nc" id="L171">                    Toast.makeText(getApplicationContext(), &quot;Error deleting account&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L172">                    msgResponse.setText(&quot;Error deleting account: &quot; + error.getMessage());</span>
+<span class="nc" id="L173">                }</span>
+        );
+
+<span class="nc" id="L176">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);</span>
+<span class="nc" id="L177">    }</span>
+
+    private void putRequest(String email, String user, String pass) {
+        // Construct JSON body
+<span class="nc" id="L181">        JSONObject postBody = new JSONObject();</span>
+        try {
+<span class="nc" id="L183">            postBody.put(&quot;username&quot;, user);</span>
+<span class="nc" id="L184">            postBody.put(&quot;email&quot;, email);</span>
+<span class="nc" id="L185">            postBody.put(&quot;password&quot;, pass);</span>
+<span class="nc" id="L186">        } catch (Exception e) {</span>
+<span class="nc" id="L187">            e.printStackTrace();</span>
+<span class="nc" id="L188">            Toast.makeText(this, &quot;Error creating request body&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L189">            return;</span>
+<span class="nc" id="L190">        }</span>
+
+        // Construct full URL with user ID
+<span class="nc" id="L193">        String urlWithId = URL_JSON_OBJECT;</span>
+
+<span class="nc" id="L195">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.PUT,
+                urlWithId,
+                postBody,
+                response -&gt; {
+<span class="nc" id="L200">                    Toast.makeText(getApplicationContext(), &quot;Details updated successfully!&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L201">                    Log.d(&quot;PUT Response&quot;, response.toString());</span>
+<span class="nc" id="L202">                },</span>
+                error -&gt; {
+<span class="nc bnc" id="L204" title="All 2 branches missed.">                    String errorMessage = error.getMessage() != null ? error.getMessage() : &quot;Error updating details&quot;;</span>
+<span class="nc" id="L205">                    Toast.makeText(getApplicationContext(), errorMessage, Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L206">                    Log.e(&quot;PUT Error&quot;, errorMessage);</span>
+<span class="nc" id="L207">                }</span>
+<span class="nc" id="L208">        ) {</span>
+            @Override
+            public Map&lt;String, String&gt; getHeaders() throws AuthFailureError {
+<span class="nc" id="L211">                HashMap&lt;String, String&gt; headers = new HashMap&lt;&gt;();</span>
+<span class="nc" id="L212">                headers.put(&quot;Content-Type&quot;, &quot;application/json&quot;);</span>
+<span class="nc" id="L213">                return headers;</span>
+            }
+        };
+
+<span class="nc" id="L217">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);</span>
+<span class="nc" id="L218">    }</span>
+
+    private void setUserEmailAndPass(int userId) {
+<span class="nc" id="L221">        String url = URL_JSON_OBJECT;</span>
+
+<span class="nc" id="L223">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.GET,
+                url,
+                null,
+                response -&gt; {
+                    try {
+<span class="nc" id="L229">                        username = response.getString(&quot;username&quot;);</span>
+<span class="nc" id="L230">                        userEmail = response.getString(&quot;email&quot;);</span>
+<span class="nc" id="L231">                        password = response.getString(&quot;password&quot;);</span>
+<span class="nc" id="L232">                        Toast.makeText(this, &quot;Username: &quot; + username, Toast.LENGTH_SHORT).show();</span>
+
+                        // Optional: You can dismiss the dialog or do something with the email
+<span class="nc" id="L235">                    } catch (Exception e) {</span>
+<span class="nc" id="L236">                        Toast.makeText(this, &quot;Error parsing user data&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L237">                    }</span>
+<span class="nc" id="L238">                },</span>
+                error -&gt; {
+<span class="nc" id="L240">                    Toast.makeText(this, &quot;Error loading user email&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L241">                }</span>
+        );
+
+<span class="nc" id="L244">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);</span>
+<span class="nc" id="L245">    }</span>
+    private void loadCards() {
+<span class="nc" id="L247">        String url = &quot;http://coms-3090-045.class.las.iastate.edu:8080/api/usercards/account/&quot; + userId;</span>
+
+<span class="nc" id="L249">        msgResponse = findViewById(R.id.jsonGET); // Reference to your TextView</span>
+
+<span class="nc" id="L251">        JsonArrayRequest request = new JsonArrayRequest(</span>
+                Request.Method.GET,
+                url,
+                null,
+                response -&gt; {
+                    try {
+<span class="nc bnc" id="L257" title="All 2 branches missed.">                        if (response.length() &gt; 0) {</span>
+<span class="nc" id="L258">                            int randomIndex = (int) (Math.random() * response.length());</span>
+
+<span class="nc" id="L260">                            JSONObject wrapperObj = response.getJSONObject(randomIndex);</span>
+<span class="nc" id="L261">                            JSONObject cardObj = wrapperObj.getJSONObject(&quot;card&quot;);</span>
+
+<span class="nc" id="L263">                            int id = cardObj.getInt(&quot;id&quot;);</span>
+<span class="nc" id="L264">                            String name = cardObj.getString(&quot;name&quot;);</span>
+<span class="nc" id="L265">                            int health = cardObj.getInt(&quot;health&quot;);</span>
+<span class="nc" id="L266">                            String rarity = cardObj.getString(&quot;rarity&quot;);</span>
+<span class="nc" id="L267">                            int dex = cardObj.getInt(&quot;dex&quot;);</span>
+
+                            // Create a display string
+<span class="nc" id="L270">                            String displayText = &quot;Name: &quot; + name +</span>
+                                    &quot;\nHealth: &quot; + health +
+                                    &quot;\nRarity: &quot; + rarity +
+                                    &quot;\nDexterity: &quot; + dex;
+
+                            // Set text to TextView
+<span class="nc" id="L276">                            msgResponse.setText(displayText);</span>
+<span class="nc" id="L277">                        } else {</span>
+<span class="nc" id="L278">                            msgResponse.setText(&quot;No cards found.&quot;);</span>
+                        }
+<span class="nc" id="L280">                    } catch (JSONException e) {</span>
+<span class="nc" id="L281">                        msgResponse.setText(&quot;Error parsing card.&quot;);</span>
+<span class="nc" id="L282">                        Log.e(&quot;Card Parse Error&quot;, e.getMessage());</span>
+<span class="nc" id="L283">                    }</span>
+<span class="nc" id="L284">                },</span>
+                error -&gt; {
+<span class="nc" id="L286">                    msgResponse.setText(&quot;Error loading cards.&quot;);</span>
+<span class="nc" id="L287">                    Log.e(&quot;Card Load Error&quot;, error.getMessage());</span>
+<span class="nc" id="L288">                }</span>
+        );
+
+<span class="nc" id="L291">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);</span>
+<span class="nc" id="L292">    }</span>
+
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.8.1</div></body></html>

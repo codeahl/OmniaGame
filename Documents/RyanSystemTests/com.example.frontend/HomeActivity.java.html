@@ -1,0 +1,1232 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HomeActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.frontend</a> &gt; <span class="el_source">HomeActivity.java</span></div><h1>HomeActivity.java</h1><pre class="source lang-java linenums">package com.example.frontend;
+
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.location.Location;
+import android.os.Bundle;
+import android.os.Handler;
+import android.util.Log;
+import android.view.View;
+import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.graphics.drawable.DrawableCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.GridLayoutManager;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonArrayRequest;
+import com.android.volley.toolbox.JsonObjectRequest;
+import com.google.android.gms.maps.CameraUpdateFactory;
+import com.google.android.gms.maps.GoogleMap;
+import com.google.android.gms.maps.OnMapReadyCallback;
+import com.google.android.gms.maps.SupportMapFragment;
+import com.google.android.gms.maps.model.BitmapDescriptor;
+import com.google.android.gms.maps.model.BitmapDescriptorFactory;
+import com.google.android.gms.maps.model.CameraPosition;
+import com.google.android.gms.maps.model.Circle;
+import com.google.android.gms.maps.model.CircleOptions;
+import com.google.android.gms.maps.model.LatLng;
+import com.google.android.gms.maps.model.Marker;
+import com.google.android.gms.maps.model.MarkerOptions;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.button.MaterialButton;
+
+import org.java_websocket.handshake.ServerHandshake;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+import android.animation.ValueAnimator;
+import android.view.animation.LinearInterpolator;
+import android.content.res.ColorStateList;
+
+import com.android.volley.DefaultRetryPolicy;
+
+<span class="fc" id="L67">public class HomeActivity extends AppCompatActivity implements OnMapReadyCallback, MapWebSocketListener {</span>
+    private static final float COLLECTION_RADIUS_METERS = 100;
+    private GoogleMap mMap;
+    private TextView usernameText;
+    private TextView levelText;
+    private TextView cardsCollectedText;
+<span class="fc" id="L73">    private int cardsCollectedCount = 0;</span>
+    private View mapView;
+    private RecyclerView friendsRecyclerView;
+    private FriendsAdapter friendsAdapter;
+    private int userId;
+    private String username;
+<span class="fc" id="L79">    private int currentXP = 0;</span>
+<span class="fc" id="L80">    private int xpToNextLevel = 50;</span>
+<span class="fc" id="L81">    private int level = 1;</span>
+    private FloatingActionButton addFriendFab;
+
+    private Button chatButton;
+
+    private FloatingActionButton incomingRequestsFab;
+    private RecyclerView cardsRecyclerView;
+    private CardAdapter cardAdapter;
+    private IncomingRequestAdapter incomingRequestAdapter;
+    private MapWebSocketManager webSocketManager;
+<span class="fc" id="L91">    private Map&lt;Marker, CardData&gt; markerCardMap = new HashMap&lt;&gt;();</span>
+    private Marker playerMarker;
+    private Circle collectionRadiusCircle;
+<span class="fc" id="L94">    private boolean isMovingMode = false;</span>
+    private FloatingActionButton moveButton;
+    private FloatingActionButton chatFab;
+
+    private View cardSearchBar;
+    private TextInputEditText cardSearchInput;
+    private MaterialButton cardSearchButton;
+
+<span class="fc" id="L102">    private static final LatLng MEMORIAL_UNION = new LatLng(42.0236, -93.6458);</span>
+    private static final float PLAYER_MOVE_SPEED = 0.0001f; // Adjust this value to change movement speed
+
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="fc" id="L108">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L109">        EdgeToEdge.enable(this);</span>
+<span class="fc" id="L110">        setContentView(R.layout.activity_home);</span>
+
+        try {
+            // Get userId and username from intent
+<span class="fc" id="L114">            userId = getIntent().getIntExtra(&quot;USER_ID&quot;, -1);</span>
+<span class="fc" id="L115">            username = getIntent().getStringExtra(&quot;USERNAME&quot;);</span>
+            
+<span class="pc bpc" id="L117" title="2 of 4 branches missed.">            if (userId == -1 || username == null) {</span>
+<span class="nc" id="L118">                Toast.makeText(this, &quot;Error: User data not found&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L119">                finish();</span>
+<span class="nc" id="L120">                return;</span>
+            }
+
+<span class="fc" id="L123">            Log.d(&quot;WebSocket&quot;, &quot;Initializing WebSocket for user: &quot; + username + &quot; (ID: &quot; + userId + &quot;)&quot;);</span>
+            
+            // Initialize WebSocket
+<span class="fc" id="L126">            webSocketManager = MapWebSocketManager.getInstance();</span>
+<span class="fc" id="L127">            webSocketManager.setListener(this);</span>
+<span class="fc" id="L128">            String wsUrl = &quot;ws://coms-3090-045.class.las.iastate.edu:8080/map/&quot; + username;</span>
+<span class="fc" id="L129">            Log.d(&quot;WebSocket&quot;, &quot;Connecting to: &quot; + wsUrl);</span>
+<span class="fc" id="L130">            webSocketManager.connect(wsUrl);</span>
+            
+            // Initialize views
+<span class="fc" id="L133">            usernameText = findViewById(R.id.usernameText);</span>
+<span class="fc" id="L134">            levelText = findViewById(R.id.levelText);</span>
+<span class="fc" id="L135">            cardsCollectedText = findViewById(R.id.cardsCollectedText);</span>
+<span class="fc" id="L136">            friendsRecyclerView = findViewById(R.id.friendsRecyclerView);</span>
+<span class="fc" id="L137">            addFriendFab = findViewById(R.id.addFriendFab);</span>
+
+            // Set up card search
+<span class="fc" id="L140">            TextInputEditText cardSearchInput = findViewById(R.id.cardSearchInput);</span>
+<span class="fc" id="L141">            MaterialButton cardSearchButton = findViewById(R.id.cardSearchButton);</span>
+            
+            // Set up search button click listener
+<span class="fc" id="L144">            cardSearchButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L145">                String query = cardSearchInput.getText().toString();</span>
+<span class="nc" id="L146">                cardAdapter.filter(query);</span>
+<span class="nc" id="L147">            });</span>
+
+<span class="fc" id="L149">            cardSearchBar = findViewById(R.id.cardSearchLayout);</span>
+
+            // Set up FAB click listener
+<span class="fc" id="L152">            incomingRequestsFab = findViewById(R.id.incomingRequestsFab);</span>
+<span class="fc" id="L153">            moveButton = findViewById(R.id.moveButton);</span>
+<span class="fc" id="L154">            chatFab = findViewById(R.id.chatFab);</span>
+            // Set up FAB click listeners
+<span class="pc" id="L156">            addFriendFab.setOnClickListener(v -&gt; showAddFriendDialog());</span>
+<span class="pc" id="L157">            incomingRequestsFab.setOnClickListener(v -&gt; showIncomingRequestsDialog());</span>
+<span class="pc" id="L158">            chatFab.setOnClickListener(v -&gt; showChatConnectDialog());</span>
+<span class="pc" id="L159">            moveButton.setOnClickListener(v -&gt; toggleMoveMode());</span>
+
+            // Set up RecyclerView for friends
+<span class="fc" id="L162">            friendsRecyclerView.setLayoutManager(new LinearLayoutManager(this));</span>
+<span class="fc" id="L163">            friendsAdapter = new FriendsAdapter(new ArrayList&lt;&gt;(), this);</span>
+<span class="fc" id="L164">            friendsRecyclerView.setAdapter(friendsAdapter);</span>
+
+            // Initialize map
+<span class="fc" id="L167">            SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager()</span>
+<span class="fc" id="L168">                    .findFragmentById(R.id.mapFragment);</span>
+<span class="pc bpc" id="L169" title="1 of 2 branches missed.">            if (mapFragment != null) {</span>
+<span class="fc" id="L170">                mapView = mapFragment.getView();</span>
+<span class="fc" id="L171">                mapFragment.getMapAsync(this);</span>
+            } else {
+<span class="nc" id="L173">                Toast.makeText(this, &quot;Error loading map&quot;, Toast.LENGTH_SHORT).show();</span>
+            }
+
+            // Initialize cards RecyclerView
+<span class="fc" id="L177">            cardsRecyclerView = findViewById(R.id.cardsRecyclerView);</span>
+<span class="fc" id="L178">            cardsRecyclerView.setLayoutManager(new GridLayoutManager(this, 3)); // 3 columns</span>
+<span class="fc" id="L179">            cardAdapter = new CardAdapter(this);</span>
+<span class="fc" id="L180">            cardsRecyclerView.setAdapter(cardAdapter);</span>
+
+            // Set up bottom navigation
+<span class="fc" id="L183">            setupBottomNavigation();</span>
+
+            // Set up window insets
+<span class="fc" id="L186">            ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -&gt; {</span>
+<span class="fc" id="L187">                Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());</span>
+<span class="fc" id="L188">                v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);</span>
+<span class="fc" id="L189">                return insets;</span>
+            });
+
+            // Load user data
+<span class="fc" id="L193">            loadCards();</span>
+<span class="fc" id="L194">            loadXPData();</span>
+            
+<span class="nc" id="L196">        } catch (Exception e) {</span>
+<span class="nc" id="L197">            Log.e(&quot;WebSocket&quot;, &quot;Error in onCreate: &quot; + e.getMessage());</span>
+<span class="nc" id="L198">            Toast.makeText(this, &quot;Error initializing: &quot; + e.getMessage(), Toast.LENGTH_LONG).show();</span>
+<span class="fc" id="L199">        }</span>
+<span class="fc" id="L200">    }</span>
+
+    private void updateProfileUI(String username, int level, int cardsCollected) {
+        try {
+<span class="fc" id="L204">            usernameText.setText(username);</span>
+<span class="fc" id="L205">            levelText.setText(&quot;Level: &quot; + level);</span>
+<span class="fc" id="L206">            cardsCollectedText.setText(&quot;Cards: &quot; + cardsCollected + &quot;/100&quot;);</span>
+<span class="nc" id="L207">        } catch (Exception e) {</span>
+<span class="nc" id="L208">            Toast.makeText(this, &quot;Error updating profile: &quot; + e.getMessage(), </span>
+<span class="nc" id="L209">                         Toast.LENGTH_SHORT).show();</span>
+<span class="fc" id="L210">        }</span>
+<span class="fc" id="L211">    }</span>
+
+    @Override
+    public void onMapReady(GoogleMap googleMap) {
+        try {
+<span class="fc" id="L216">            mMap = googleMap;</span>
+            // Enable basic map settings
+<span class="fc" id="L218">            mMap.setMapType(GoogleMap.MAP_TYPE_NORMAL);</span>
+<span class="fc" id="L219">            mMap.getUiSettings().setZoomControlsEnabled(true);</span>
+<span class="fc" id="L220">            mMap.getUiSettings().setCompassEnabled(true);</span>
+            
+            // Set initial camera position to Iowa State University
+<span class="fc" id="L223">            LatLng isuLocation = new LatLng(42.0268, -93.6465);</span>
+<span class="fc" id="L224">            mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(isuLocation, 15f));</span>
+
+            // Add custom markers
+<span class="fc" id="L227">            addCustomMarkers();</span>
+            
+            // Set up marker click listener
+<span class="fc" id="L230">            setupMarkerClickListener();</span>
+            
+            // Disable default marker click behavior
+<span class="fc" id="L233">            mMap.getUiSettings().setMapToolbarEnabled(false);</span>
+            
+            // Add player marker at Memorial Union
+<span class="fc" id="L236">            MarkerOptions playerOptions = new MarkerOptions()</span>
+<span class="fc" id="L237">                .position(MEMORIAL_UNION)</span>
+<span class="fc" id="L238">                .icon(vectorToBitmap(R.drawable.player_marker, Color.BLUE))</span>
+<span class="fc" id="L239">                .title(&quot;You&quot;)</span>
+<span class="fc" id="L240">                .flat(true)</span>
+<span class="fc" id="L241">                .anchor(0.5f, 0.5f); // Center the anchor point</span>
+<span class="fc" id="L242">            playerMarker = mMap.addMarker(playerOptions);</span>
+
+            // Add collection radius circle centered on player marker
+<span class="fc" id="L245">            CircleOptions circleOptions = new CircleOptions()</span>
+<span class="fc" id="L246">                .center(playerMarker.getPosition()) // Use player marker's position</span>
+<span class="fc" id="L247">                .radius(COLLECTION_RADIUS_METERS)</span>
+<span class="fc" id="L248">                .fillColor(Color.argb(30, 0, 0, 255)) // Semi-transparent blue</span>
+<span class="fc" id="L249">                .strokeColor(Color.argb(100, 0, 0, 255)) // More opaque blue for the border</span>
+<span class="fc" id="L250">                .strokeWidth(2);</span>
+<span class="fc" id="L251">            collectionRadiusCircle = mMap.addCircle(circleOptions);</span>
+
+            // Add map click listener for movement
+<span class="fc" id="L254">            mMap.setOnMapClickListener(latLng -&gt; {</span>
+<span class="nc bnc" id="L255" title="All 2 branches missed.">                if (isMovingMode) {</span>
+<span class="nc" id="L256">                    movePlayerTo(latLng);</span>
+<span class="nc" id="L257">                    isMovingMode = false;</span>
+<span class="nc" id="L258">                    moveButton.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(&quot;#34C6CE&quot;)));</span>
+                }
+<span class="nc" id="L260">            });</span>
+            
+<span class="nc" id="L262">        } catch (Exception e) {</span>
+<span class="nc" id="L263">            Toast.makeText(this, &quot;Error setting up map: &quot; + e.getMessage(), </span>
+<span class="nc" id="L264">                         Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L265">            Log.d(&quot;Map Error&quot;, Objects.requireNonNull(e.getMessage()));</span>
+<span class="fc" id="L266">        }</span>
+<span class="fc" id="L267">    }</span>
+
+    private BitmapDescriptor vectorToBitmap(int vectorResId, int color) {
+<span class="fc" id="L270">        Drawable vectorDrawable = ContextCompat.getDrawable(this, vectorResId);</span>
+<span class="pc bpc" id="L271" title="1 of 2 branches missed.">        if (vectorDrawable == null) {</span>
+<span class="nc" id="L272">            return BitmapDescriptorFactory.defaultMarker();</span>
+        }
+<span class="fc" id="L274">        Bitmap bitmap = Bitmap.createBitmap(</span>
+<span class="fc" id="L275">            vectorDrawable.getIntrinsicWidth(),</span>
+<span class="fc" id="L276">            vectorDrawable.getIntrinsicHeight(), </span>
+            Bitmap.Config.ARGB_8888
+        );
+<span class="fc" id="L279">        Canvas canvas = new Canvas(bitmap);</span>
+<span class="fc" id="L280">        vectorDrawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());</span>
+<span class="fc" id="L281">        DrawableCompat.setTint(vectorDrawable, color);</span>
+<span class="fc" id="L282">        vectorDrawable.draw(canvas);</span>
+<span class="fc" id="L283">        return BitmapDescriptorFactory.fromBitmap(bitmap);</span>
+    }
+
+    private void addCustomMarkers() {
+<span class="fc" id="L287">        String url = &quot;http://coms-3090-045.class.las.iastate.edu:8080/api/dots&quot;;</span>
+<span class="fc" id="L288">        Log.d(&quot;HomeActivity&quot;, &quot;Fetching dots from: &quot; + url);</span>
+<span class="fc" id="L289">        JsonArrayRequest request = new JsonArrayRequest(Request.Method.GET, url, null,</span>
+                response -&gt; {
+                    try {
+<span class="fc" id="L292">                        Log.d(&quot;HomeActivity&quot;, &quot;Received dots response: &quot; + response.toString());</span>
+<span class="fc bfc" id="L293" title="All 2 branches covered.">                        for (int i = 0; i &lt; response.length(); i++) {</span>
+<span class="fc" id="L294">                            JSONObject dot = response.getJSONObject(i);</span>
+<span class="fc" id="L295">                            double latitude = dot.getDouble(&quot;latitude&quot;);</span>
+<span class="fc" id="L296">                            double longitude = dot.getDouble(&quot;longitude&quot;);</span>
+<span class="fc" id="L297">                            int cardId = dot.getInt(&quot;card&quot;);</span>
+<span class="fc" id="L298">                            char rarity = dot.getString(&quot;rarity&quot;).charAt(0);</span>
+<span class="fc" id="L299">                            boolean available = dot.getBoolean(&quot;available&quot;);</span>
+                            
+<span class="fc" id="L301">                            Log.d(&quot;HomeActivity&quot;, String.format(&quot;Dot %d: lat=%.6f, lng=%.6f, cardId=%d, rarity=%c, available=%b&quot;, </span>
+<span class="fc" id="L302">                                i, latitude, longitude, cardId, rarity, available));</span>
+                            
+<span class="fc" id="L304">                            LatLng location = new LatLng(latitude, longitude);</span>
+                            int color;
+<span class="pc bpc" id="L306" title="2 of 5 branches missed.">                            switch (rarity) {</span>
+<span class="nc" id="L307">                                case 'L': color = Color.parseColor(&quot;#EA5555&quot;); break; // Red for Legendary</span>
+<span class="fc" id="L308">                                case 'R': color = Color.parseColor(&quot;#62D1E9&quot;); break; // Blue for Rare</span>
+<span class="fc" id="L309">                                case 'U': color = Color.parseColor(&quot;#62E96B&quot;); break; // Green for Uncommon</span>
+<span class="fc" id="L310">                                case 'C': color = Color.parseColor(&quot;#E9CE62&quot;); break; // Yellow for Common</span>
+<span class="nc" id="L311">                                default: color = Color.GRAY;</span>
+                            }
+
+                            // Create marker with smaller clickable area
+<span class="fc" id="L315">                            MarkerOptions markerOptions = new MarkerOptions()</span>
+<span class="fc" id="L316">                                    .position(location)</span>
+<span class="fc" id="L317">                                    .icon(vectorToBitmap(R.drawable.marker_uncollected, color))</span>
+<span class="fc" id="L318">                                    .anchor(0.5f, 0.5f) // Center the marker</span>
+<span class="fc" id="L319">                                    .zIndex(1); // Ensure markers are above other map elements</span>
+
+                            // Add marker to map
+<span class="fc" id="L322">                            Marker marker = mMap.addMarker(markerOptions);</span>
+<span class="fc" id="L323">                            Log.d(&quot;HomeActivity&quot;, &quot;Added marker at: &quot; + location.toString());</span>
+                            
+                            // Store card data for collection
+<span class="pc bpc" id="L326" title="1 of 2 branches missed.">                            if (marker != null) {</span>
+<span class="fc" id="L327">                                CardData cardData = new CardData(cardId, rarity);</span>
+<span class="fc" id="L328">                                cardData.setLocation(location);</span>
+<span class="pc bpc" id="L329" title="1 of 2 branches missed.">                                cardData.setCollected(!available);</span>
+<span class="fc" id="L330">                                markerCardMap.put(marker, cardData);</span>
+                            }
+                        }
+<span class="nc" id="L333">                    } catch (JSONException e) {</span>
+<span class="nc" id="L334">                        Log.e(&quot;HomeActivity&quot;, &quot;Error parsing dot data: &quot; + e.getMessage());</span>
+<span class="fc" id="L335">                    }</span>
+<span class="fc" id="L336">                },</span>
+                error -&gt; {
+<span class="nc" id="L338">                    Log.e(&quot;HomeActivity&quot;, &quot;Error fetching dots: &quot; + error.getMessage());</span>
+<span class="nc bnc" id="L339" title="All 2 branches missed.">                    if (error.networkResponse != null) {</span>
+<span class="nc" id="L340">                        Log.e(&quot;HomeActivity&quot;, &quot;Network response code: &quot; + error.networkResponse.statusCode);</span>
+                    }
+<span class="nc" id="L342">                });</span>
+<span class="fc" id="L343">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);</span>
+<span class="fc" id="L344">    }</span>
+
+    private void setupBottomNavigation() {
+<span class="fc" id="L347">        BottomNavigationView bottomNav = findViewById(R.id.bottom_navigation);</span>
+<span class="fc" id="L348">        bottomNav.setOnItemSelectedListener(item -&gt; {</span>
+<span class="fc" id="L349">            int itemId = item.getItemId();</span>
+<span class="pc bpc" id="L350" title="1 of 2 branches missed.">            if (itemId == R.id.nav_map) {</span>
+<span class="nc" id="L351">                mapView.setVisibility(View.VISIBLE);</span>
+<span class="nc" id="L352">                friendsRecyclerView.setVisibility(View.GONE);</span>
+<span class="nc" id="L353">                addFriendFab.setVisibility(View.GONE);</span>
+<span class="nc" id="L354">                incomingRequestsFab.setVisibility(View.GONE);</span>
+<span class="nc" id="L355">                chatFab.setVisibility(View.GONE);</span>
+<span class="nc" id="L356">                cardsRecyclerView.setVisibility(View.GONE);</span>
+<span class="nc" id="L357">                cardSearchBar.setVisibility(View.GONE);</span>
+<span class="nc" id="L358">                moveButton.setVisibility(View.VISIBLE);  // Show move button on map tab</span>
+<span class="nc" id="L359">                return true;</span>
+<span class="fc bfc" id="L360" title="All 2 branches covered.">            } else if (itemId == R.id.nav_cards) {</span>
+<span class="fc" id="L361">                mapView.setVisibility(View.GONE);</span>
+<span class="fc" id="L362">                friendsRecyclerView.setVisibility(View.GONE);</span>
+<span class="fc" id="L363">                addFriendFab.setVisibility(View.GONE);</span>
+<span class="fc" id="L364">                incomingRequestsFab.setVisibility(View.GONE);</span>
+<span class="fc" id="L365">                chatFab.setVisibility(View.GONE);</span>
+<span class="fc" id="L366">                cardsRecyclerView.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L367">                cardSearchBar.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L368">                moveButton.setVisibility(View.GONE);  // Hide move button on cards tab</span>
+<span class="fc" id="L369">                loadCards();</span>
+<span class="fc" id="L370">                return true;</span>
+<span class="pc bpc" id="L371" title="1 of 2 branches missed.">            } else if (itemId == R.id.nav_friends) {</span>
+<span class="fc" id="L372">                mapView.setVisibility(View.GONE);</span>
+<span class="fc" id="L373">                friendsRecyclerView.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L374">                addFriendFab.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L375">                incomingRequestsFab.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L376">                chatFab.setVisibility(View.VISIBLE);</span>
+<span class="fc" id="L377">                cardsRecyclerView.setVisibility(View.GONE);</span>
+<span class="fc" id="L378">                cardSearchBar.setVisibility(View.GONE);</span>
+<span class="fc" id="L379">                moveButton.setVisibility(View.GONE);  // Hide move button on friends tab</span>
+<span class="fc" id="L380">                loadFriends();</span>
+<span class="fc" id="L381">                return true;</span>
+<span class="nc bnc" id="L382" title="All 2 branches missed.">            } else if (itemId == R.id.nav_profile) {</span>
+<span class="nc" id="L383">                mapView.setVisibility(View.GONE);</span>
+<span class="nc" id="L384">                friendsRecyclerView.setVisibility(View.GONE);</span>
+<span class="nc" id="L385">                addFriendFab.setVisibility(View.GONE);</span>
+<span class="nc" id="L386">                incomingRequestsFab.setVisibility(View.GONE);</span>
+<span class="nc" id="L387">                chatFab.setVisibility(View.GONE);</span>
+<span class="nc" id="L388">                cardsRecyclerView.setVisibility(View.GONE);</span>
+<span class="nc" id="L389">                cardSearchBar.setVisibility(View.GONE);</span>
+<span class="nc" id="L390">                moveButton.setVisibility(View.GONE);  // Hide move button on profile tab</span>
+<span class="nc" id="L391">                return true;</span>
+            }
+<span class="nc" id="L393">            return false;</span>
+        });
+<span class="fc" id="L395">    }</span>
+
+    private void loadFriends() {
+<span class="fc" id="L398">        String url = &quot;http://coms-3090-045.class.las.iastate.edu:8080/api/friends/&quot; + userId;</span>
+<span class="fc" id="L399">        JsonArrayRequest request = new JsonArrayRequest(</span>
+                Request.Method.GET,
+                url,
+                null,
+                response -&gt; {
+<span class="fc" id="L404">                    List&lt;Friend&gt; friends = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L405" title="All 2 branches covered.">                    for (int i = 0; i &lt; response.length(); i++) {</span>
+                        try {
+<span class="fc" id="L407">                            JSONObject friendObj = response.getJSONObject(i);</span>
+<span class="fc" id="L408">                            String username = friendObj.getString(&quot;username&quot;);</span>
+<span class="fc" id="L409">                            int friendId = friendObj.getInt(&quot;id&quot;);</span>
+<span class="fc" id="L410">                            friends.add(new Friend(username, friendId));</span>
+<span class="nc" id="L411">                        } catch (JSONException e) {</span>
+<span class="nc" id="L412">                            Toast.makeText(this, &quot;Error parsing friend data&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="fc" id="L413">                        }</span>
+                    }
+<span class="fc" id="L415">                    friendsAdapter.updateFriends(friends);</span>
+<span class="fc" id="L416">                },</span>
+<span class="nc" id="L417">                error -&gt; Toast.makeText(this, &quot;Error loading friends&quot;, Toast.LENGTH_SHORT).show()</span>
+        );
+
+<span class="fc" id="L420">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);</span>
+<span class="fc" id="L421">    }</span>
+
+    public int getUserId() {
+<span class="nc" id="L424">        return userId;</span>
+    }
+
+    public void refreshFriendsList() {
+<span class="nc" id="L428">        loadFriends();</span>
+<span class="nc" id="L429">    }</span>
+
+    private void showAddFriendDialog() {
+<span class="nc" id="L432">        View dialogView = getLayoutInflater().inflate(R.layout.dialog_add_friend, null);</span>
+        
+<span class="nc" id="L434">        AlertDialog.Builder builder = new AlertDialog.Builder(this);</span>
+<span class="nc" id="L435">        AlertDialog dialog = builder.setView(dialogView).create();</span>
+        
+        // Make dialog background semi-transparent
+<span class="nc bnc" id="L438" title="All 2 branches missed.">        if (dialog.getWindow() != null) {</span>
+<span class="nc" id="L439">            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));</span>
+<span class="nc" id="L440">            dialog.getWindow().setDimAmount(0.8f);</span>
+        }
+
+        // Get dialog views
+<span class="nc" id="L444">        TextInputEditText usernameInput = dialogView.findViewById(R.id.usernameInput);</span>
+<span class="nc" id="L445">        MaterialButton cancelButton = dialogView.findViewById(R.id.cancelButton);</span>
+<span class="nc" id="L446">        MaterialButton sendRequestButton = dialogView.findViewById(R.id.sendRequestButton);</span>
+
+        // Set up button clicks
+<span class="nc" id="L449">        cancelButton.setOnClickListener(v -&gt; dialog.dismiss());</span>
+        
+<span class="nc" id="L451">        sendRequestButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L452">            String username = usernameInput.getText().toString().trim();</span>
+<span class="nc bnc" id="L453" title="All 2 branches missed.">            if (username.isEmpty()) {</span>
+<span class="nc" id="L454">                usernameInput.setError(&quot;Please enter a username&quot;);</span>
+<span class="nc" id="L455">                return;</span>
+            }
+<span class="nc" id="L457">            sendFriendRequest(username, dialog);</span>
+<span class="nc" id="L458">        });</span>
+
+<span class="nc" id="L460">        dialog.show();</span>
+<span class="nc" id="L461">    }</span>
+    private void showChatConnectDialog() {
+<span class="nc" id="L463">        View dialogView = getLayoutInflater().inflate(R.layout.dialog_chat_connect, null);</span>
+
+<span class="nc" id="L465">        AlertDialog.Builder builder = new AlertDialog.Builder(this);</span>
+<span class="nc" id="L466">        AlertDialog dialog = builder.setView(dialogView).create();</span>
+
+        // Make dialog background semi-transparent
+<span class="nc bnc" id="L469" title="All 2 branches missed.">        if (dialog.getWindow() != null) {</span>
+<span class="nc" id="L470">            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));</span>
+<span class="nc" id="L471">            dialog.getWindow().setDimAmount(0.8f);</span>
+        }
+
+        // Get dialog views
+<span class="nc" id="L475">        TextInputEditText usernameInput = dialogView.findViewById(R.id.usernameInput);</span>
+<span class="nc" id="L476">        MaterialButton cancelButton = dialogView.findViewById(R.id.cancelButton);</span>
+<span class="nc" id="L477">        MaterialButton openChatButton = dialogView.findViewById(R.id.openChatButton);</span>
+<span class="nc" id="L478">        dialog.show();</span>
+
+        // Set up button clicks
+<span class="nc" id="L481">        cancelButton.setOnClickListener(v -&gt; dialog.dismiss());</span>
+
+<span class="nc" id="L483">        openChatButton.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L484">            String theirUsername = usernameInput.getText().toString().trim();</span>
+<span class="nc bnc" id="L485" title="All 2 branches missed.">            if (theirUsername.isEmpty()) {</span>
+<span class="nc" id="L486">                usernameInput.setError(&quot;Please enter a username&quot;);</span>
+<span class="nc" id="L487">                return;</span>
+            }
+
+            // Check if the entered username is in the friends list
+<span class="nc" id="L491">            boolean isFriend = false;</span>
+<span class="nc bnc" id="L492" title="All 2 branches missed.">            for (Friend friend : friendsAdapter.getFriends()) {</span>
+<span class="nc bnc" id="L493" title="All 2 branches missed.">                if (friend.getUsername().equals(theirUsername)) {</span>
+<span class="nc" id="L494">                    isFriend = true;</span>
+<span class="nc" id="L495">                    break;</span>
+                }
+<span class="nc" id="L497">            }</span>
+
+<span class="nc bnc" id="L499" title="All 2 branches missed.">            if (!isFriend) {</span>
+<span class="nc" id="L500">                usernameInput.setError(&quot;You can only chat with friends&quot;);</span>
+<span class="nc" id="L501">                return;</span>
+            }
+
+<span class="nc" id="L504">            Intent intent = new Intent(this, ChatActivity.class);</span>
+<span class="nc" id="L505">            intent.putExtra(&quot;USER_ID&quot;, userId);</span>
+<span class="nc" id="L506">            intent.putExtra(&quot;THEIR_USERNAME&quot;, theirUsername);</span>
+<span class="nc" id="L507">            intent.putExtra(&quot;USERNAME&quot;, username);</span>
+<span class="nc" id="L508">            startActivity(intent);</span>
+<span class="nc" id="L509">            finish();</span>
+<span class="nc" id="L510">        });</span>
+<span class="nc" id="L511">    }</span>
+
+    private void sendFriendRequest(String username, AlertDialog dialog) {
+        // First, get the user ID from the username
+<span class="nc" id="L515">        String getUserUrl = &quot;http://coms-3090-045.class.las.iastate.edu:8080/api/accounts/username/&quot; + username;</span>
+        
+<span class="nc" id="L517">        JsonObjectRequest getUserRequest = new JsonObjectRequest(</span>
+                Request.Method.GET,
+                getUserUrl,
+                null,
+                response -&gt; {
+                    try {
+<span class="nc" id="L523">                        int theirUserId = response.getInt(&quot;id&quot;);</span>
+<span class="nc" id="L524">                        sendOutgoingRequest(theirUserId, dialog);</span>
+<span class="nc" id="L525">                    } catch (JSONException e) {</span>
+<span class="nc" id="L526">                        Toast.makeText(this, &quot;Error parsing user data&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L527">                    }</span>
+<span class="nc" id="L528">                },</span>
+                error -&gt; {
+<span class="nc" id="L530">                    String errorMessage = &quot;Error finding user&quot;;</span>
+<span class="nc bnc" id="L531" title="All 4 branches missed.">                    if (error.networkResponse != null &amp;&amp; error.networkResponse.statusCode == 404) {</span>
+<span class="nc" id="L532">                        errorMessage = &quot;User not found&quot;;</span>
+                    }
+<span class="nc" id="L534">                    Toast.makeText(this, errorMessage, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L535">                }</span>
+        );
+
+<span class="nc" id="L538">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(getUserRequest);</span>
+<span class="nc" id="L539">    }</span>
+
+    private void sendOutgoingRequest(int theirUserId, AlertDialog dialog) {
+<span class="nc" id="L542">        String url = &quot;http://coms-3090-045.class.las.iastate.edu:8080/api/friends/outgoingRequests/&quot; + userId + &quot;/&quot; + theirUserId;</span>
+        
+<span class="nc" id="L544">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.POST,
+                url,
+                null,
+                response -&gt; {
+<span class="nc" id="L549">                    dialog.dismiss();</span>
+<span class="nc" id="L550">                    Toast.makeText(this, &quot;Friend request sent!&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L551">                },</span>
+                error -&gt; {
+<span class="nc" id="L553">                    String errorMessage = &quot;Error sending friend request&quot;;</span>
+<span class="nc bnc" id="L554" title="All 2 branches missed.">                    if (error.networkResponse != null) {</span>
+<span class="nc bnc" id="L555" title="All 4 branches missed.">                        switch (error.networkResponse.statusCode) {</span>
+                            case 404:
+<span class="nc" id="L557">                                errorMessage = &quot;User not found&quot;;</span>
+<span class="nc" id="L558">                                break;</span>
+                            case 400:
+<span class="nc" id="L560">                                errorMessage = &quot;Already friends or request exists&quot;;</span>
+<span class="nc" id="L561">                                break;</span>
+                            case 500:
+<span class="nc" id="L563">                                errorMessage = &quot;Server error - Please try again&quot;;</span>
+                                break;
+                        }
+                    }
+<span class="nc" id="L567">                    Toast.makeText(this, errorMessage, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L568">                }</span>
+        );
+
+<span class="nc" id="L571">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);</span>
+<span class="nc" id="L572">    }</span>
+
+    private void showIncomingRequestsDialog() {
+<span class="nc" id="L575">        View dialogView = getLayoutInflater().inflate(R.layout.dialog_incoming_requests, null);</span>
+        
+<span class="nc" id="L577">        AlertDialog.Builder builder = new AlertDialog.Builder(this);</span>
+<span class="nc" id="L578">        AlertDialog dialog = builder.setView(dialogView).create();</span>
+        
+        // Make dialog background semi-transparent
+<span class="nc bnc" id="L581" title="All 2 branches missed.">        if (dialog.getWindow() != null) {</span>
+<span class="nc" id="L582">            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));</span>
+<span class="nc" id="L583">            dialog.getWindow().setDimAmount(0.8f);</span>
+        }
+
+        // Set up RecyclerView
+<span class="nc" id="L587">        RecyclerView requestsRecyclerView = dialogView.findViewById(R.id.incomingRequestsRecyclerView);</span>
+<span class="nc" id="L588">        requestsRecyclerView.setLayoutManager(new LinearLayoutManager(this));</span>
+<span class="nc" id="L589">        incomingRequestAdapter = new IncomingRequestAdapter(this, new IncomingRequestAdapter.OnRequestActionListener() {</span>
+            @Override
+            public void onAccept(int theirUserId) {
+<span class="nc" id="L592">                acceptFriendRequest(theirUserId, dialog);</span>
+<span class="nc" id="L593">                deleteFriendRequest(theirUserId, dialog);</span>
+<span class="nc" id="L594">            }</span>
+
+            @Override
+            public void onDecline(int theirUserId) {
+<span class="nc" id="L598">                deleteFriendRequest(theirUserId, dialog);</span>
+<span class="nc" id="L599">            }</span>
+        });
+<span class="nc" id="L601">        requestsRecyclerView.setAdapter(incomingRequestAdapter);</span>
+
+        // Set up close button
+<span class="nc" id="L604">        MaterialButton closeButton = dialogView.findViewById(R.id.closeButton);</span>
+<span class="nc" id="L605">        closeButton.setOnClickListener(v -&gt; dialog.dismiss());</span>
+
+        // Load incoming requests
+<span class="nc" id="L608">        loadIncomingRequests(dialog);</span>
+
+<span class="nc" id="L610">        dialog.show();</span>
+<span class="nc" id="L611">    }</span>
+
+    private void loadIncomingRequests(AlertDialog dialog) {
+<span class="nc" id="L614">        String url = &quot;http://coms-3090-045.class.las.iastate.edu:8080/api/friends/incomingRequests/&quot; + userId;</span>
+<span class="nc" id="L615">        JsonArrayRequest request = new JsonArrayRequest(</span>
+                Request.Method.GET,
+                url,
+                null,
+                response -&gt; {
+<span class="nc" id="L620">                    List&lt;Friend&gt; requests = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L621" title="All 2 branches missed.">                    for (int i = 0; i &lt; response.length(); i++) {</span>
+                        try {
+<span class="nc" id="L623">                            JSONObject userObj = response.getJSONObject(i);</span>
+<span class="nc" id="L624">                            String username = userObj.getString(&quot;username&quot;);</span>
+<span class="nc" id="L625">                            int theirUserId = userObj.getInt(&quot;id&quot;);</span>
+<span class="nc" id="L626">                            requests.add(new Friend(username, theirUserId));</span>
+<span class="nc" id="L627">                        } catch (JSONException e) {</span>
+<span class="nc" id="L628">                            Toast.makeText(this, &quot;Error parsing request data&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L629">                        }</span>
+                    }
+<span class="nc" id="L631">                    incomingRequestAdapter.updateRequests(requests);</span>
+<span class="nc" id="L632">                },</span>
+<span class="nc" id="L633">                error -&gt; Toast.makeText(this, &quot;Error loading friend requests&quot;, Toast.LENGTH_SHORT).show()</span>
+        );
+
+<span class="nc" id="L636">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);</span>
+<span class="nc" id="L637">    }</span>
+
+    private void acceptFriendRequest(int theirUserId, AlertDialog dialog) {
+<span class="nc" id="L640">        String url = &quot;http://coms-3090-045.class.las.iastate.edu:8080/api/friends/&quot; + userId + &quot;/&quot; + theirUserId;</span>
+        
+<span class="nc" id="L642">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.POST,
+                url,
+                null,
+                response -&gt; {
+                    // For POST requests, we consider it successful even with empty response
+<span class="nc" id="L648">                    dialog.dismiss();</span>
+<span class="nc" id="L649">                    Toast.makeText(this, &quot;Friend request accepted!&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L650">                    loadFriends();</span>
+<span class="nc" id="L651">                },</span>
+                error -&gt; {
+                    // Only show error if it's not a 204 No Content response
+<span class="nc bnc" id="L654" title="All 4 branches missed.">                    if (error.networkResponse != null &amp;&amp; error.networkResponse.statusCode != 204) {</span>
+<span class="nc" id="L655">                        Toast.makeText(this, &quot;Error accepting friend request&quot;, Toast.LENGTH_SHORT).show();</span>
+                    } else {
+                        // Treat 204 as success
+<span class="nc" id="L658">                        dialog.dismiss();</span>
+<span class="nc" id="L659">                        Toast.makeText(this, &quot;Friend request accepted!&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L660">                        loadFriends();</span>
+                    }
+<span class="nc" id="L662">                }</span>
+        );
+
+<span class="nc" id="L665">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);</span>
+<span class="nc" id="L666">    }</span>
+
+    private void deleteFriendRequest(int theirUserId, AlertDialog dialog) {
+<span class="nc" id="L669">        String url = &quot;http://coms-3090-045.class.las.iastate.edu:8080/api/friends/incomingRequests/&quot; + userId + &quot;/&quot; + theirUserId;</span>
+        
+<span class="nc" id="L671">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.DELETE,
+                url,
+                null,
+                response -&gt; {
+<span class="nc" id="L676">                    Toast.makeText(this, &quot;Friend request deleted&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L677">                    loadIncomingRequests(dialog);</span>
+<span class="nc" id="L678">                },</span>
+<span class="nc" id="L679">                error -&gt; Toast.makeText(this, &quot;Error declining friend request&quot;, Toast.LENGTH_SHORT).show()</span>
+        );
+
+<span class="nc" id="L682">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);</span>
+<span class="nc" id="L683">    }</span>
+
+    private void loadCards() {
+<span class="fc" id="L686">        String url = &quot;http://coms-3090-045.class.las.iastate.edu:8080/api/usercards/account/&quot; + userId;</span>
+<span class="fc" id="L687">        JsonArrayRequest request = new JsonArrayRequest(</span>
+                Request.Method.GET,
+                url,
+                null,
+                response -&gt; {
+<span class="fc" id="L692">                    List&lt;Card&gt; cards = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L693" title="All 2 branches covered.">                    for (int i = 0; i &lt; response.length(); i++) {</span>
+                        try {
+<span class="fc" id="L695">                            JSONObject wrapperObj = response.getJSONObject(i);</span>
+<span class="fc" id="L696">                            JSONObject cardObj = wrapperObj.getJSONObject(&quot;card&quot;);</span>
+<span class="fc" id="L697">                            int id = cardObj.getInt(&quot;id&quot;);</span>
+<span class="fc" id="L698">                            String name = cardObj.getString(&quot;name&quot;);</span>
+<span class="fc" id="L699">                            int health = cardObj.getInt(&quot;health&quot;);</span>
+<span class="fc" id="L700">                            String rarity = cardObj.getString(&quot;rarity&quot;);</span>
+<span class="fc" id="L701">                            int dex = cardObj.getInt(&quot;dex&quot;);</span>
+<span class="fc" id="L702">                            cards.add(new Card(id, name, health, rarity, dex));</span>
+<span class="nc" id="L703">                        } catch (JSONException e) {</span>
+<span class="nc" id="L704">                            Log.e(&quot;Card Parse Error&quot;, &quot;Error parsing card: &quot; + e.getMessage());</span>
+<span class="nc" id="L705">                            Toast.makeText(this, &quot;Error parsing card data&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="fc" id="L706">                        }</span>
+                    }
+<span class="fc" id="L708">                    cardAdapter.updateCards(cards);</span>
+                    // Update profile UI with new card count
+<span class="fc" id="L710">                    updateProfileUI(username, level, getCardsCollectedCount());</span>
+<span class="fc" id="L711">                },</span>
+                error -&gt; {
+<span class="nc" id="L713">                    Log.e(&quot;Card Load Error&quot;, &quot;Error loading cards: &quot; + error.getMessage());</span>
+<span class="nc" id="L714">                    Toast.makeText(this, &quot;Error loading cards&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L715">                }</span>
+        );
+
+<span class="fc" id="L718">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);</span>
+<span class="fc" id="L719">    }</span>
+
+    private boolean isWithinCollectionRange(LatLng markerPosition, LatLng playerPosition) {
+<span class="nc" id="L722">        float[] results = new float[1];</span>
+<span class="nc" id="L723">        Location.distanceBetween(</span>
+            playerPosition.latitude, playerPosition.longitude,
+            markerPosition.latitude, markerPosition.longitude,
+            results
+        );
+<span class="nc bnc" id="L728" title="All 2 branches missed.">        return results[0] &lt;= COLLECTION_RADIUS_METERS;</span>
+    }
+
+    private void collectCard(CardData cardData, Marker marker) {
+<span class="nc" id="L732">        Log.d(&quot;Card Collection&quot;, &quot;Starting collectCard for cardId: &quot; + cardData.getCardId());</span>
+<span class="nc bnc" id="L733" title="All 2 branches missed.">        if (cardData.isCollected()) {</span>
+<span class="nc" id="L734">            Log.d(&quot;Card Collection&quot;, &quot;Card already collected, skipping&quot;);</span>
+<span class="nc" id="L735">            return;</span>
+        }
+
+        // Send collect request through WebSocket
+<span class="nc" id="L739">        Log.d(&quot;Card Collection&quot;, &quot;Sending collect request through WebSocket&quot;);</span>
+<span class="nc" id="L740">        webSocketManager.sendCollectCardRequest(</span>
+<span class="nc" id="L741">            cardData.getCardId(),</span>
+            userId,
+<span class="nc" id="L743">            marker.getPosition().latitude,</span>
+<span class="nc" id="L744">            marker.getPosition().longitude</span>
+        );
+            
+        // Update local state
+<span class="nc" id="L748">        cardData.setCollected(true);</span>
+<span class="nc" id="L749">        marker.remove(); // Remove the marker from the map</span>
+<span class="nc" id="L750">        markerCardMap.remove(marker); // Remove from our tracking map</span>
+<span class="nc" id="L751">        Toast.makeText(this, &quot;Card collected!&quot;, Toast.LENGTH_SHORT).show();</span>
+            
+        // Refresh cards list and reload remaining dots
+<span class="nc" id="L754">        loadCards();</span>
+<span class="nc" id="L755">        increaseXP(userId);</span>
+<span class="nc" id="L756">        reloadMapDots();</span>
+<span class="nc" id="L757">    }</span>
+
+    private void reloadMapDots() {
+        // Clear existing markers
+<span class="nc bnc" id="L761" title="All 2 branches missed.">        for (Marker marker : markerCardMap.keySet()) {</span>
+<span class="nc" id="L762">            marker.remove();</span>
+<span class="nc" id="L763">        }</span>
+<span class="nc" id="L764">        markerCardMap.clear();</span>
+
+        // Reload dots from backend
+<span class="nc" id="L767">        String url = &quot;http://coms-3090-045.class.las.iastate.edu:8080/api/dots&quot;;</span>
+<span class="nc" id="L768">        JsonArrayRequest request = new JsonArrayRequest(</span>
+                Request.Method.GET,
+                url,
+                null,
+                response -&gt; {
+                    try {
+<span class="nc bnc" id="L774" title="All 2 branches missed.">                        for (int i = 0; i &lt; response.length(); i++) {</span>
+<span class="nc" id="L775">                            JSONObject dot = response.getJSONObject(i);</span>
+<span class="nc" id="L776">                            double latitude = dot.getDouble(&quot;latitude&quot;);</span>
+<span class="nc" id="L777">                            double longitude = dot.getDouble(&quot;longitude&quot;);</span>
+<span class="nc" id="L778">                            int cardId = dot.getInt(&quot;card&quot;);</span>
+<span class="nc" id="L779">                            char rarity = dot.getString(&quot;rarity&quot;).charAt(0);</span>
+<span class="nc" id="L780">                            boolean available = dot.getBoolean(&quot;available&quot;);</span>
+
+                            // Only add markers for available cards
+<span class="nc bnc" id="L783" title="All 2 branches missed.">                            if (available) {</span>
+<span class="nc" id="L784">                                LatLng location = new LatLng(latitude, longitude);</span>
+                                
+                                // Set marker color based on rarity
+                                int color;
+<span class="nc bnc" id="L788" title="All 5 branches missed.">                                switch (rarity) {</span>
+<span class="nc" id="L789">                                    case 'L': color = Color.parseColor(&quot;#EA5555&quot;); break; // Red for Legendary</span>
+<span class="nc" id="L790">                                    case 'R': color = Color.parseColor(&quot;#62D1E9&quot;); break; // Blue for Rare</span>
+<span class="nc" id="L791">                                    case 'U': color = Color.parseColor(&quot;#62E96B&quot;); break; // Green for Uncommon</span>
+<span class="nc" id="L792">                                    case 'C': color = Color.parseColor(&quot;#E9CE62&quot;); break; // Yellow for Common</span>
+<span class="nc" id="L793">                                    default: color = Color.GRAY;</span>
+                                }
+
+                                // Create marker with smaller clickable area
+<span class="nc" id="L797">                                MarkerOptions markerOptions = new MarkerOptions()</span>
+<span class="nc" id="L798">                                        .position(location)</span>
+<span class="nc" id="L799">                                        .icon(vectorToBitmap(R.drawable.marker_uncollected, color))</span>
+<span class="nc" id="L800">                                        .anchor(0.5f, 0.5f) // Center the marker</span>
+<span class="nc" id="L801">                                        .zIndex(1); // Ensure markers are above other map elements</span>
+
+                                // Add marker to map
+<span class="nc" id="L804">                                Marker marker = mMap.addMarker(markerOptions);</span>
+                                
+                                // Store card data for collection
+<span class="nc bnc" id="L807" title="All 2 branches missed.">                                if (marker != null) {</span>
+<span class="nc" id="L808">                                    CardData cardData = new CardData(cardId, rarity);</span>
+<span class="nc" id="L809">                                    cardData.setLocation(location);</span>
+<span class="nc" id="L810">                                    cardData.setCollected(false);</span>
+<span class="nc" id="L811">                                    markerCardMap.put(marker, cardData);</span>
+                                }
+                            }
+                        }
+<span class="nc" id="L815">                    } catch (JSONException e) {</span>
+<span class="nc" id="L816">                        Toast.makeText(this, &quot;Error parsing dot data&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L817">                    }</span>
+<span class="nc" id="L818">                },</span>
+<span class="nc" id="L819">                error -&gt; Toast.makeText(this, &quot;Error loading dots&quot;, Toast.LENGTH_SHORT).show()</span>
+        );
+
+<span class="nc" id="L822">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);</span>
+<span class="nc" id="L823">    }</span>
+
+    @Override
+    public void onCardCollected(int cardId, int collectorUserId) {
+<span class="nc" id="L827">        Log.d(&quot;WebSocket&quot;, &quot;onCardCollected called with cardId: &quot; + cardId + &quot;, collectorUserId: &quot; + collectorUserId);</span>
+<span class="nc" id="L828">        runOnUiThread(() -&gt; {</span>
+<span class="nc" id="L829">            Log.d(&quot;WebSocket&quot;, &quot;Inside runOnUiThread for onCardCollected&quot;);</span>
+<span class="nc" id="L830">            Log.d(&quot;WebSocket&quot;, &quot;Current markerCardMap size: &quot; + markerCardMap.size());</span>
+            
+<span class="nc" id="L832">            boolean found = false;</span>
+            // Remove the collected card's marker
+<span class="nc bnc" id="L834" title="All 2 branches missed.">            for (Map.Entry&lt;Marker, CardData&gt; entry : markerCardMap.entrySet()) {</span>
+<span class="nc" id="L835">                Log.d(&quot;WebSocket&quot;, &quot;Checking card: &quot; + entry.getValue().getCardId());</span>
+<span class="nc bnc" id="L836" title="All 2 branches missed.">                if (entry.getValue().getCardId() == cardId) {</span>
+<span class="nc" id="L837">                    Log.d(&quot;WebSocket&quot;, &quot;Found matching card in markerCardMap&quot;);</span>
+<span class="nc" id="L838">                    entry.getKey().remove();</span>
+<span class="nc" id="L839">                    markerCardMap.remove(entry.getKey());</span>
+<span class="nc" id="L840">                    found = true;</span>
+<span class="nc bnc" id="L841" title="All 2 branches missed.">                    if (collectorUserId == userId) {</span>
+<span class="nc" id="L842">                        Log.d(&quot;WebSocket&quot;, &quot;Card collected by current user&quot;);</span>
+                        // Toast.makeText(this, &quot;Card collected!&quot;, Toast.LENGTH_SHORT).show();
+<span class="nc" id="L844">                        loadCards();</span>
+                    } else {
+<span class="nc" id="L846">                        Log.d(&quot;WebSocket&quot;, &quot;Card collected by different user&quot;);</span>
+                    }
+<span class="nc" id="L848">                    break;</span>
+                }
+<span class="nc" id="L850">            }</span>
+            
+<span class="nc bnc" id="L852" title="All 2 branches missed.">            if (!found) {</span>
+<span class="nc" id="L853">                Log.e(&quot;WebSocket&quot;, &quot;Card &quot; + cardId + &quot; not found in markerCardMap&quot;);</span>
+            }
+            
+            // Reload remaining dots
+<span class="nc" id="L857">            reloadMapDots();</span>
+<span class="nc" id="L858">        });</span>
+<span class="nc" id="L859">    }</span>
+
+    @Override
+    public void onCardUpdated(int cardId, LatLng newLocation, String newStatus) {
+<span class="nc" id="L863">        runOnUiThread(() -&gt; {</span>
+            // If card is collected, remove it
+<span class="nc bnc" id="L865" title="All 2 branches missed.">            if (newStatus.equals(&quot;collected&quot;)) {</span>
+<span class="nc bnc" id="L866" title="All 2 branches missed.">                for (Map.Entry&lt;Marker, CardData&gt; entry : markerCardMap.entrySet()) {</span>
+<span class="nc bnc" id="L867" title="All 2 branches missed.">                    if (entry.getValue().getCardId() == cardId) {</span>
+<span class="nc" id="L868">                        entry.getKey().remove();</span>
+<span class="nc" id="L869">                        markerCardMap.remove(entry.getKey());</span>
+<span class="nc" id="L870">                        break;</span>
+                    }
+<span class="nc" id="L872">                }</span>
+                // Reload remaining dots
+<span class="nc" id="L874">                reloadMapDots();</span>
+            } else {
+                // Update marker position and status
+<span class="nc bnc" id="L877" title="All 2 branches missed.">                for (Map.Entry&lt;Marker, CardData&gt; entry : markerCardMap.entrySet()) {</span>
+<span class="nc bnc" id="L878" title="All 2 branches missed.">                    if (entry.getValue().getCardId() == cardId) {</span>
+<span class="nc" id="L879">                        entry.getKey().setPosition(newLocation);</span>
+<span class="nc" id="L880">                        entry.getValue().setLocation(newLocation);</span>
+<span class="nc" id="L881">                        break;</span>
+                    }
+<span class="nc" id="L883">                }</span>
+            }
+<span class="nc" id="L885">        });</span>
+<span class="nc" id="L886">    }</span>
+
+    // MapWebSocketListener implementation
+    @Override
+    public void onWebSocketOpen(ServerHandshake handshakedata) {
+<span class="fc" id="L891">        Log.d(&quot;WebSocket&quot;, &quot;WebSocket connection opened&quot;);</span>
+<span class="fc" id="L892">        runOnUiThread(() -&gt; Toast.makeText(this, &quot;Connected to map updates&quot;, Toast.LENGTH_SHORT).show());</span>
+<span class="fc" id="L893">    }</span>
+
+    @Override
+    public void onCardAppeared(int cardId, String cardName, LatLng location, char rarity) {
+<span class="nc" id="L897">        runOnUiThread(() -&gt; addCardMarker(cardId, cardName, location, rarity));</span>
+<span class="nc" id="L898">    }</span>
+
+    @Override
+    public void onWebSocketClose(int code, String reason, boolean remote) {
+<span class="fc" id="L902">        Log.d(&quot;WebSocket&quot;, &quot;WebSocket connection closed. Code: &quot; + code + &quot;, Reason: &quot; + reason);</span>
+<span class="fc" id="L903">        runOnUiThread(() -&gt; Toast.makeText(this, &quot;Map connection closed&quot;, Toast.LENGTH_SHORT).show());</span>
+<span class="fc" id="L904">    }</span>
+
+    @Override
+    public void onWebSocketError(Exception ex) {
+<span class="nc" id="L908">        Log.e(&quot;WebSocket&quot;, &quot;WebSocket error: &quot; + ex.getMessage());</span>
+<span class="nc" id="L909">        runOnUiThread(() -&gt; Toast.makeText(this, &quot;Map connection error: &quot; + ex.getMessage(), Toast.LENGTH_SHORT).show());</span>
+<span class="nc" id="L910">    }</span>
+
+    private void addCardMarker(int cardId, String cardName, LatLng location, char rarity) {
+<span class="nc" id="L913">        Log.d(&quot;Card Marker&quot;, &quot;Adding card marker for cardId: &quot; + cardId);</span>
+        // Set marker color based on rarity
+        int color;
+<span class="nc bnc" id="L916" title="All 5 branches missed.">        switch (rarity) {</span>
+<span class="nc" id="L917">            case 'L': color = Color.parseColor(&quot;#EA5555&quot;); break; // Red for Legendary</span>
+<span class="nc" id="L918">            case 'R': color = Color.parseColor(&quot;#62D1E9&quot;); break; // Blue for Rare</span>
+<span class="nc" id="L919">            case 'U': color = Color.parseColor(&quot;#62E96B&quot;); break; // Green for Uncommon</span>
+<span class="nc" id="L920">            case 'C': color = Color.parseColor(&quot;#E9CE62&quot;); break; // Yellow for Common</span>
+<span class="nc" id="L921">            default: color = Color.GRAY;</span>
+        }
+
+        // Create marker with smaller clickable area
+<span class="nc" id="L925">        MarkerOptions markerOptions = new MarkerOptions()</span>
+<span class="nc" id="L926">            .position(location)</span>
+<span class="nc" id="L927">            .icon(vectorToBitmap(R.drawable.marker_uncollected, color))</span>
+<span class="nc" id="L928">            .anchor(0.5f, 0.5f) // Center the marker</span>
+<span class="nc" id="L929">            .zIndex(1); // Ensure markers are above other map elements</span>
+
+<span class="nc" id="L931">        Marker marker = mMap.addMarker(markerOptions);</span>
+<span class="nc bnc" id="L932" title="All 2 branches missed.">        if (marker != null) {</span>
+<span class="nc" id="L933">            CardData cardData = new CardData(cardId, rarity);</span>
+<span class="nc" id="L934">            cardData.setLocation(location);</span>
+<span class="nc" id="L935">            cardData.setCollected(false);</span>
+<span class="nc" id="L936">            markerCardMap.put(marker, cardData);</span>
+<span class="nc" id="L937">            Log.d(&quot;Card Marker&quot;, &quot;Successfully added card &quot; + cardId + &quot; to markerCardMap&quot;);</span>
+<span class="nc" id="L938">        } else {</span>
+<span class="nc" id="L939">            Log.e(&quot;Card Marker&quot;, &quot;Failed to add marker for card &quot; + cardId);</span>
+        }
+<span class="nc" id="L941">    }</span>
+
+    @Override
+    protected void onDestroy() {
+<span class="fc" id="L945">        super.onDestroy();</span>
+<span class="pc bpc" id="L946" title="1 of 2 branches missed.">        if (webSocketManager != null) {</span>
+<span class="fc" id="L947">            webSocketManager.disconnect();</span>
+        }
+<span class="fc" id="L949">    }</span>
+
+    private void toggleMoveMode() {
+<span class="nc bnc" id="L952" title="All 2 branches missed.">        isMovingMode = !isMovingMode;</span>
+<span class="nc bnc" id="L953" title="All 2 branches missed.">        if (isMovingMode) {</span>
+<span class="nc" id="L954">            moveButton.setBackgroundTintList(ColorStateList.valueOf(Color.rgb(255, 152, 0)));</span>
+<span class="nc" id="L955">            Toast.makeText(this, &quot;Tap on map to move&quot;, Toast.LENGTH_SHORT).show();</span>
+            // Update marker click listener to only handle movement
+        } else {
+<span class="nc" id="L958">            moveButton.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor(&quot;#34C6CE&quot;)));</span>
+            // Re-enable normal marker click listener
+<span class="nc" id="L960">            setupMarkerClickListener();</span>
+        }
+<span class="nc" id="L962">    }</span>
+
+    private void movePlayerTo(LatLng target) {
+<span class="nc" id="L965">        LatLng start = playerMarker.getPosition();</span>
+        
+<span class="nc" id="L967">        ValueAnimator animator = ValueAnimator.ofFloat(0, 1);</span>
+<span class="nc" id="L968">        animator.setDuration(1000); // 1 second animation</span>
+<span class="nc" id="L969">        animator.setInterpolator(new LinearInterpolator());</span>
+        
+<span class="nc" id="L971">        animator.addUpdateListener(animation -&gt; {</span>
+<span class="nc" id="L972">            float fraction = animation.getAnimatedFraction();</span>
+<span class="nc" id="L973">            double lat = start.latitude + (target.latitude - start.latitude) * fraction;</span>
+<span class="nc" id="L974">            double lng = start.longitude + (target.longitude - start.longitude) * fraction;</span>
+            
+<span class="nc" id="L976">            LatLng newPosition = new LatLng(lat, lng);</span>
+<span class="nc" id="L977">            playerMarker.setPosition(newPosition);</span>
+            
+            // Update collection radius circle position
+<span class="nc bnc" id="L980" title="All 2 branches missed.">            if (collectionRadiusCircle != null) {</span>
+<span class="nc" id="L981">                collectionRadiusCircle.setCenter(newPosition);</span>
+            }
+            
+            // Update camera to follow player
+<span class="nc" id="L985">            CameraPosition cameraPosition = new CameraPosition.Builder()</span>
+<span class="nc" id="L986">                .target(newPosition)</span>
+<span class="nc" id="L987">                .zoom(mMap.getCameraPosition().zoom)</span>
+<span class="nc" id="L988">                .build();</span>
+<span class="nc" id="L989">            mMap.animateCamera(CameraUpdateFactory.newCameraPosition(cameraPosition));</span>
+<span class="nc" id="L990">        });</span>
+        
+<span class="nc" id="L992">        animator.start();</span>
+<span class="nc" id="L993">    }</span>
+
+    private void setupMarkerClickListener() {
+<span class="fc" id="L996">        mMap.setOnMarkerClickListener(marker -&gt; {</span>
+<span class="nc" id="L997">            Log.d(&quot;Card Collection&quot;, &quot;Marker clicked&quot;);</span>
+<span class="nc" id="L998">            CardData cardData = markerCardMap.get(marker);</span>
+<span class="nc bnc" id="L999" title="All 2 branches missed.">            if (cardData != null) {</span>
+<span class="nc" id="L1000">                Log.d(&quot;Card Collection&quot;, &quot;Found card data for marker, collected: &quot; + cardData.isCollected());</span>
+<span class="nc bnc" id="L1001" title="All 2 branches missed.">                if (!cardData.isCollected()) {</span>
+<span class="nc bnc" id="L1002" title="All 2 branches missed.">                    if (isWithinCollectionRange(marker.getPosition(), playerMarker.getPosition())) {</span>
+<span class="nc" id="L1003">                        Log.d(&quot;Card Collection&quot;, &quot;Card is within collection range, attempting to collect&quot;);</span>
+<span class="nc" id="L1004">                        collectCard(cardData, marker);</span>
+                    } else {
+<span class="nc" id="L1006">                        Log.d(&quot;Card Collection&quot;, &quot;Card is not within collection range&quot;);</span>
+<span class="nc" id="L1007">                        Toast.makeText(this, &quot;You're too far from the card!&quot;, Toast.LENGTH_SHORT).show();</span>
+                    }
+                }
+            }
+<span class="nc" id="L1011">            return true;</span>
+        });
+<span class="fc" id="L1013">    }</span>
+
+    public int getCardsCollectedCount() {
+<span class="pc bpc" id="L1016" title="1 of 2 branches missed.">        if (cardAdapter != null) {</span>
+<span class="fc" id="L1017">            return cardAdapter.getUniqueCardCount();</span>
+        }
+<span class="nc" id="L1019">        return 0;</span>
+    }
+
+    public void setCardsCollectedCount(int cardsCollectedCount) {
+<span class="nc" id="L1023">        this.cardsCollectedCount = cardsCollectedCount;</span>
+<span class="nc" id="L1024">    }</span>
+
+    // CardData class to store card information
+    private static class CardData {
+        private final int cardId;
+        private final char rarity;
+        private boolean collected;
+        private LatLng location;
+
+<span class="fc" id="L1033">        CardData(int cardId, char rarity) {</span>
+<span class="fc" id="L1034">            this.cardId = cardId;</span>
+<span class="fc" id="L1035">            this.rarity = rarity;</span>
+<span class="fc" id="L1036">            this.collected = false;</span>
+<span class="fc" id="L1037">        }</span>
+
+        int getCardId() {
+<span class="nc" id="L1040">            return cardId;</span>
+        }
+
+        char getRarity() {
+<span class="nc" id="L1044">            return rarity;</span>
+        }
+
+        boolean isCollected() {
+<span class="nc" id="L1048">            return collected;</span>
+        }
+
+        void setCollected(boolean collected) {
+<span class="fc" id="L1052">            this.collected = collected;</span>
+<span class="fc" id="L1053">        }</span>
+
+        void setLocation(LatLng location) {
+<span class="fc" id="L1056">            this.location = location;</span>
+<span class="fc" id="L1057">        }</span>
+
+        LatLng getLocation() {
+<span class="nc" id="L1060">            return location;</span>
+        }
+    }
+
+    private void loadXPData() {
+<span class="fc" id="L1065">        String url = &quot;http://coms-3090-045.class.las.iastate.edu:8080/api/xp/user/&quot; + userId;</span>
+<span class="fc" id="L1066">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.GET,
+                url,
+                null,
+                response -&gt; {
+                    try {
+<span class="fc" id="L1072">                        currentXP = response.getInt(&quot;currentXP&quot;);</span>
+<span class="fc" id="L1073">                        xpToNextLevel = response.getInt(&quot;xpToNextLevel&quot;);</span>
+<span class="fc" id="L1074">                        level = response.getInt(&quot;level&quot;);</span>
+<span class="fc" id="L1075">                        updateProfileUI(username, level, getCardsCollectedCount());</span>
+<span class="nc" id="L1076">                    } catch (JSONException e) {</span>
+<span class="nc" id="L1077">                        Log.e(&quot;XP Load Error&quot;, &quot;Error parsing XP data: &quot; + e.getMessage());</span>
+<span class="nc" id="L1078">                        createNewXPEntry();</span>
+<span class="fc" id="L1079">                    }</span>
+<span class="fc" id="L1080">                },</span>
+                error -&gt; {
+<span class="nc bnc" id="L1082" title="All 2 branches missed.">                    if (error.networkResponse != null) {</span>
+<span class="nc" id="L1083">                        int statusCode = error.networkResponse.statusCode;</span>
+<span class="nc bnc" id="L1084" title="All 2 branches missed.">                        if (statusCode == 500) {</span>
+                            // Check if the error response contains the specific error message
+                            try {
+<span class="nc" id="L1087">                                String errorBody = new String(error.networkResponse.data, &quot;UTF-8&quot;);</span>
+<span class="nc" id="L1088">                                JSONObject errorJson = new JSONObject(errorBody);</span>
+<span class="nc bnc" id="L1089" title="All 4 branches missed.">                                if (errorJson.has(&quot;error&quot;) &amp;&amp; errorJson.getString(&quot;error&quot;).equals(&quot;Internal Server Error&quot;)) {</span>
+<span class="nc" id="L1090">                                    createNewXPEntry();</span>
+<span class="nc" id="L1091">                                    return;</span>
+                                }
+<span class="nc" id="L1093">                            } catch (Exception e) {</span>
+<span class="nc" id="L1094">                                Log.e(&quot;XP Load Error&quot;, &quot;Error parsing error response: &quot; + e.getMessage());</span>
+<span class="nc" id="L1095">                            }</span>
+                        }
+                    }
+<span class="nc" id="L1098">                    Log.e(&quot;XP Load Error&quot;, &quot;Error loading XP data: &quot; + error.getMessage());</span>
+<span class="nc" id="L1099">                    Toast.makeText(this, &quot;Error loading XP data&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L1100">                }</span>
+        );
+
+<span class="fc" id="L1103">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);</span>
+<span class="fc" id="L1104">    }</span>
+
+    private void createNewXPEntry() {
+<span class="nc" id="L1107">        String url = &quot;http://coms-3090-045.class.las.iastate.edu:8080/api/xp/user/&quot; + userId;</span>
+
+<span class="nc" id="L1109">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.POST,
+                url,
+                null,
+                response -&gt; {
+                    try {
+<span class="nc" id="L1115">                        currentXP = response.getInt(&quot;currentXP&quot;);</span>
+<span class="nc" id="L1116">                        xpToNextLevel = response.getInt(&quot;xpToNextLevel&quot;);</span>
+<span class="nc" id="L1117">                        level = response.getInt(&quot;level&quot;);</span>
+<span class="nc" id="L1118">                        updateProfileUI(username, level, getCardsCollectedCount());</span>
+<span class="nc" id="L1119">                    } catch (JSONException e) {</span>
+<span class="nc" id="L1120">                        Log.e(&quot;XP Create Error&quot;, &quot;Error parsing XP response: &quot; + e.getMessage());</span>
+<span class="nc" id="L1121">                    }</span>
+<span class="nc" id="L1122">                },</span>
+                error -&gt; {
+<span class="nc" id="L1124">                    Log.e(&quot;XP Create Error&quot;, &quot;Error creating XP entry: &quot; + error.getMessage());</span>
+<span class="nc" id="L1125">                    Toast.makeText(this, &quot;Error creating XP entry&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L1126">                }</span>
+        );
+
+<span class="nc" id="L1129">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);</span>
+<span class="nc" id="L1130">    }</span>
+
+    private void increaseXP(int collectorId) {
+<span class="nc" id="L1133">        Log.d(&quot;XP Update&quot;, &quot;Starting increaseXP for collectorId: &quot; + collectorId + &quot;, current userId: &quot; + userId);</span>
+        
+        // Only proceed if the collector is the current user
+<span class="nc bnc" id="L1136" title="All 2 branches missed.">        if (collectorId != userId) {</span>
+<span class="nc" id="L1137">            Log.d(&quot;XP Update&quot;, &quot;Skipping XP update - collector is not current user&quot;);</span>
+<span class="nc" id="L1138">            return;</span>
+        }
+
+<span class="nc" id="L1141">        Log.d(&quot;XP Update&quot;, &quot;Current values - XP: &quot; + currentXP + &quot;, Next Level: &quot; + xpToNextLevel + &quot;, Level: &quot; + level);</span>
+<span class="nc" id="L1142">        currentXP += 25;</span>
+<span class="nc" id="L1143">        Toast.makeText(this, &quot;Xp + 25!&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L1144">        Log.d(&quot;XP Update&quot;, &quot;After increase - XP: &quot; + currentXP + &quot;, Next Level: &quot; + xpToNextLevel + &quot;, Level: &quot; + level);</span>
+<span class="nc" id="L1145">        checkForLevelUp();</span>
+<span class="nc" id="L1146">        updateXPOnServer();</span>
+<span class="nc" id="L1147">    }</span>
+
+    private void checkForLevelUp() {
+<span class="nc bnc" id="L1150" title="All 2 branches missed.">        if (currentXP &gt;= xpToNextLevel) {</span>
+<span class="nc" id="L1151">            levelUp();</span>
+        }
+<span class="nc" id="L1153">    }</span>
+
+    private void levelUp() {
+<span class="nc" id="L1156">        level++;</span>
+<span class="nc" id="L1157">        currentXP = currentXP - xpToNextLevel;</span>
+<span class="nc" id="L1158">        xpToNextLevel = (int) (xpToNextLevel * 1.5); // Increase XP needed for next level by 50%</span>
+<span class="nc" id="L1159">        updateXPOnServer();</span>
+<span class="nc" id="L1160">        showLevelUpToast();</span>
+<span class="nc" id="L1161">    }</span>
+
+    private void updateXPOnServer() {
+<span class="nc" id="L1164">        Log.d(&quot;XP Update&quot;, &quot;Starting updateXPOnServer for userId: &quot; + userId);</span>
+<span class="nc" id="L1165">        String url = String.format(&quot;http://coms-3090-045.class.las.iastate.edu:8080/api/xp/user/%d?currentXP=%d&amp;xpToNextLevel=%d&amp;level=%d&quot;,</span>
+<span class="nc" id="L1166">                userId, currentXP, xpToNextLevel, level);</span>
+
+<span class="nc" id="L1168">        Log.d(&quot;XP Update&quot;, &quot;Sending update to server: &quot; + url);</span>
+
+<span class="nc" id="L1170">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.PUT,
+                url,
+                null,
+                response -&gt; {
+<span class="nc" id="L1175">                    Log.d(&quot;XP Update&quot;, &quot;Received server response for userId: &quot; + userId);</span>
+                    try {
+<span class="nc" id="L1177">                        int newCurrentXP = response.getInt(&quot;currentXP&quot;);</span>
+<span class="nc" id="L1178">                        int newXpToNextLevel = response.getInt(&quot;xpToNextLevel&quot;);</span>
+<span class="nc" id="L1179">                        int newLevel = response.getInt(&quot;level&quot;);</span>
+
+<span class="nc" id="L1181">                        Log.d(&quot;XP Update&quot;, &quot;Server response - Current: &quot; + newCurrentXP + </span>
+                                &quot;, Next Level: &quot; + newXpToNextLevel + 
+                                &quot;, Level: &quot; + newLevel);
+
+                        // Update local values from server response
+<span class="nc" id="L1186">                        currentXP = newCurrentXP;</span>
+<span class="nc" id="L1187">                        xpToNextLevel = newXpToNextLevel;</span>
+<span class="nc" id="L1188">                        level = newLevel;</span>
+                        
+<span class="nc" id="L1190">                        updateProfileUI(username, level, getCardsCollectedCount());</span>
+                        // Toast.makeText(this, &quot;XP Updated Successfully!&quot;, Toast.LENGTH_SHORT).show();
+<span class="nc" id="L1192">                        Log.d(&quot;XP Update&quot;, &quot;Updated local values from server for userId: &quot; + userId);</span>
+<span class="nc" id="L1193">                    } catch (JSONException e) {</span>
+<span class="nc" id="L1194">                        Log.e(&quot;XP Update Error&quot;, &quot;Error parsing XP response: &quot; + e.getMessage());</span>
+<span class="nc" id="L1195">                        Toast.makeText(this, &quot;Error updating XP: &quot; + e.getMessage(), Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L1196">                    }</span>
+<span class="nc" id="L1197">                },</span>
+                error -&gt; {
+<span class="nc" id="L1199">                    Log.e(&quot;XP Update Error&quot;, &quot;Error updating XP for userId &quot; + userId + &quot;: &quot; + error.getMessage());</span>
+<span class="nc bnc" id="L1200" title="All 2 branches missed.">                    if (error.networkResponse != null) {</span>
+                        try {
+<span class="nc" id="L1202">                            String errorBody = new String(error.networkResponse.data, &quot;UTF-8&quot;);</span>
+<span class="nc" id="L1203">                            Log.e(&quot;XP Update Error&quot;, &quot;Server error response: &quot; + errorBody);</span>
+<span class="nc" id="L1204">                            Toast.makeText(this, &quot;Error updating XP: &quot; + errorBody, Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L1205">                        } catch (Exception e) {</span>
+<span class="nc" id="L1206">                            Log.e(&quot;XP Update Error&quot;, &quot;Error parsing error response: &quot; + e.getMessage());</span>
+<span class="nc" id="L1207">                            Toast.makeText(this, &quot;Error updating XP&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L1208">                        }</span>
+                    } else {
+<span class="nc" id="L1210">                        Log.e(&quot;XP Update Error&quot;, &quot;Network error: &quot; + error.getMessage());</span>
+<span class="nc" id="L1211">                        Toast.makeText(this, &quot;Error updating XP: &quot; + error.getMessage(), Toast.LENGTH_SHORT).show();</span>
+                    }
+<span class="nc" id="L1213">                }</span>
+        );
+
+        // Set retry policy with more aggressive settings
+<span class="nc" id="L1217">        request.setRetryPolicy(new DefaultRetryPolicy(</span>
+                10000, // 10 seconds timeout
+                3, // 3 retries
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
+
+<span class="nc" id="L1222">        Log.d(&quot;XP Update&quot;, &quot;Adding request to queue for userId: &quot; + userId);</span>
+<span class="nc" id="L1223">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(request);</span>
+<span class="nc" id="L1224">    }</span>
+
+    private void showLevelUpToast() {
+<span class="nc" id="L1227">        runOnUiThread(() -&gt; {</span>
+<span class="nc" id="L1228">            Toast.makeText(this, &quot;Level Up! You are now level &quot; + level, Toast.LENGTH_LONG).show();</span>
+<span class="nc" id="L1229">        });</span>
+<span class="nc" id="L1230">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.8.1</div></body></html>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">User-login</string>
+    <string name="get">GET</string>
+    <string name="json_will_be_here">json will be here</string>
+    <string name="goto_get">Go to GET</string>
+    <string name="view_get">View Get</string>
+</resources>

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FriendsAdapter.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.frontend</a> &gt; <span class="el_source">FriendsAdapter.java</span></div><h1>FriendsAdapter.java</h1><pre class="source lang-java linenums">package com.example.frontend;
+
+import android.view.LayoutInflater;
+import android.view.MenuItem;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.PopupMenu;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonObjectRequest;
+
+import java.util.List;
+
+public class FriendsAdapter extends RecyclerView.Adapter&lt;FriendsAdapter.FriendViewHolder&gt; {
+    private List&lt;Friend&gt; friends;
+    private final HomeActivity activity;
+
+<span class="fc" id="L23">    public FriendsAdapter(List&lt;Friend&gt; friends, HomeActivity activity) {</span>
+<span class="fc" id="L24">        this.friends = friends;</span>
+<span class="fc" id="L25">        this.activity = activity;</span>
+<span class="fc" id="L26">    }</span>
+
+    @NonNull
+    @Override
+    public FriendViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+<span class="fc" id="L31">        View view = LayoutInflater.from(parent.getContext())</span>
+<span class="fc" id="L32">                .inflate(R.layout.item_friend, parent, false);</span>
+<span class="fc" id="L33">        return new FriendViewHolder(view);</span>
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull FriendViewHolder holder, int position) {
+<span class="fc" id="L38">        Friend friend = friends.get(position);</span>
+<span class="fc" id="L39">        holder.usernameTextView.setText(friend.getUsername());</span>
+        
+<span class="fc" id="L41">        holder.itemView.setOnClickListener(v -&gt; {</span>
+<span class="nc" id="L42">            PopupMenu popup = new PopupMenu(activity, v);</span>
+<span class="nc" id="L43">            popup.getMenuInflater().inflate(R.menu.friend_options_menu, popup.getMenu());</span>
+            
+<span class="nc" id="L45">            popup.setOnMenuItemClickListener(item -&gt; {</span>
+<span class="nc bnc" id="L46" title="All 2 branches missed.">                if (item.getItemId() == R.id.remove_friend) {</span>
+<span class="nc" id="L47">                    removeFriend(friend.getUserId());</span>
+<span class="nc" id="L48">                    return true;</span>
+                }
+<span class="nc" id="L50">                return false;</span>
+            });
+            
+<span class="nc" id="L53">            popup.show();</span>
+<span class="nc" id="L54">        });</span>
+<span class="fc" id="L55">    }</span>
+
+    private void removeFriend(int friendId) {
+<span class="nc" id="L58">        String url = &quot;http://coms-3090-045.class.las.iastate.edu:8080/api/friends/&quot; + activity.getUserId() + &quot;/&quot; + friendId;</span>
+        
+<span class="nc" id="L60">        JsonObjectRequest request = new JsonObjectRequest(</span>
+                Request.Method.DELETE,
+                url,
+                null,
+                response -&gt; {
+<span class="nc" id="L65">                    Toast.makeText(activity, &quot;Friend removed&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L66">                    activity.refreshFriendsList(); // Refresh the friends list</span>
+<span class="nc" id="L67">                },</span>
+<span class="nc" id="L68">                error -&gt; Toast.makeText(activity, &quot;Error removing friend&quot;, Toast.LENGTH_SHORT).show()</span>
+        );
+
+<span class="nc" id="L71">        VolleySingleton.getInstance(activity.getApplicationContext()).addToRequestQueue(request);</span>
+<span class="nc" id="L72">    }</span>
+
+    @Override
+    public int getItemCount() {
+<span class="fc" id="L76">        return friends.size();</span>
+    }
+
+    public void updateFriends(List&lt;Friend&gt; newFriends) {
+<span class="fc" id="L80">        this.friends = newFriends;</span>
+<span class="fc" id="L81">        notifyDataSetChanged();</span>
+<span class="fc" id="L82">    }</span>
+
+    public List&lt;Friend&gt; getFriends() {
+<span class="nc" id="L85">        return friends;</span>
+    }
+
+    static class FriendViewHolder extends RecyclerView.ViewHolder {
+        TextView usernameTextView;
+        FriendViewHolder(View itemView) {
+<span class="fc" id="L91">            super(itemView);</span>
+<span class="fc" id="L92">            usernameTextView = itemView.findViewById(R.id.usernameTextView);</span>
+<span class="fc" id="L93">        }</span>
+    }
+} 
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.8.1</div></body></html>

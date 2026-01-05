@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MainActivity.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=0;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">debug</a> &gt; <a href="index.source.html" class="el_package">com.example.frontend</a> &gt; <span class="el_source">MainActivity.java</span></div><h1>MainActivity.java</h1><pre class="source lang-java linenums">package com.example.frontend;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+import com.android.volley.Request;
+import com.android.volley.Response;
+import com.android.volley.VolleyError;
+import com.android.volley.toolbox.JsonObjectRequest;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+<span class="fc" id="L26">public class MainActivity extends AppCompatActivity {</span>
+    EditText usernameInput;
+    EditText passwordInput;
+    Button loginButton;
+    private Button signupButton;
+    private Button adminButton;
+    private TextView forgotPasswordText;
+    private static final String URL_JSON_OBJECT = &quot;http://coms-3090-045.class.las.iastate.edu:8080/api/accounts&quot;;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+<span class="fc" id="L37">        super.onCreate(savedInstanceState);</span>
+<span class="fc" id="L38">        EdgeToEdge.enable(this);</span>
+<span class="fc" id="L39">        setContentView(R.layout.activity_main);</span>
+        
+        // Initialize views
+<span class="fc" id="L42">        usernameInput = findViewById(R.id.usernameInput);</span>
+<span class="fc" id="L43">        passwordInput = findViewById(R.id.passwordInput);</span>
+<span class="fc" id="L44">        loginButton = findViewById(R.id.loginButton);</span>
+<span class="fc" id="L45">        signupButton = findViewById(R.id.signupButton);</span>
+<span class="fc" id="L46">        adminButton = findViewById(R.id.adminButton);</span>
+<span class="fc" id="L47">        forgotPasswordText = findViewById(R.id.forgotPasswordText);</span>
+
+        // Set up click listeners
+<span class="fc" id="L50">        loginButton.setOnClickListener(v -&gt; handleLogin());</span>
+<span class="pc" id="L51">        signupButton.setOnClickListener(v -&gt; navigateToSignup());</span>
+<span class="pc" id="L52">        forgotPasswordText.setOnClickListener(v -&gt; navigateToForgotPassword());</span>
+<span class="pc" id="L53">        adminButton.setOnClickListener(v -&gt; navigateToAdmin());</span>
+
+        // Set up window insets
+<span class="fc" id="L56">        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -&gt; {</span>
+<span class="fc" id="L57">            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());</span>
+<span class="fc" id="L58">            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);</span>
+<span class="fc" id="L59">            return insets;</span>
+        });
+<span class="fc" id="L61">    }</span>
+
+    private void handleLogin() {
+<span class="fc" id="L64">        String username = usernameInput.getText().toString().trim();</span>
+<span class="fc" id="L65">        String password = passwordInput.getText().toString().trim();</span>
+
+<span class="pc bpc" id="L67" title="2 of 4 branches missed.">        if (username.isEmpty() || password.isEmpty()) {</span>
+<span class="nc" id="L68">            Toast.makeText(this, &quot;Please enter both username and password&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L69">            return;</span>
+        }
+
+<span class="fc" id="L72">        makeLoginRequest(username, password);</span>
+<span class="fc" id="L73">    }</span>
+
+    private void makeLoginRequest(String username, String password) {
+<span class="fc" id="L76">        JsonObjectRequest jsonObjReq = new JsonObjectRequest(</span>
+                Request.Method.GET,
+                URL_JSON_OBJECT + &quot;/username/&quot; + username,
+                null,
+<span class="fc" id="L80">                new Response.Listener&lt;JSONObject&gt;() {</span>
+                    @Override
+                    public void onResponse(JSONObject response) {
+<span class="fc" id="L83">                        Log.d(&quot;Volley Response&quot;, response.toString());</span>
+                        try {
+<span class="pc bpc" id="L85" title="1 of 2 branches missed.">                            if (response.getString(&quot;password&quot;).equals(password)) {</span>
+<span class="fc" id="L86">                                Toast.makeText(getApplicationContext(), &quot;Login Successful&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="fc" id="L87">                                handleLoginSuccess(response);</span>
+                            } else {
+<span class="nc" id="L89">                                Toast.makeText(getApplicationContext(), &quot;Incorrect Password&quot;, Toast.LENGTH_SHORT).show();</span>
+                            }
+<span class="nc" id="L91">                        } catch (JSONException e) {</span>
+<span class="nc" id="L92">                            Log.e(&quot;JSON Error&quot;, &quot;Error parsing JSON response&quot;, e);</span>
+<span class="nc" id="L93">                            Toast.makeText(getApplicationContext(), &quot;Error processing response&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="fc" id="L94">                        }</span>
+<span class="fc" id="L95">                    }</span>
+                },
+<span class="fc" id="L97">                new Response.ErrorListener() {</span>
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+<span class="nc" id="L100">                        Log.e(&quot;Volley Error&quot;, error.toString());</span>
+<span class="nc" id="L101">                        Toast.makeText(getApplicationContext(), &quot;Username Not Found&quot;, Toast.LENGTH_SHORT).show();</span>
+<span class="nc" id="L102">                    }</span>
+                }
+        );
+
+<span class="fc" id="L106">        VolleySingleton.getInstance(getApplicationContext()).addToRequestQueue(jsonObjReq);</span>
+<span class="fc" id="L107">    }</span>
+
+    private void handleLoginSuccess(JSONObject response) {
+        try {
+            // Extract user data from response
+<span class="fc" id="L112">            String username = response.getString(&quot;username&quot;);</span>
+<span class="fc" id="L113">            int userId = response.getInt(&quot;id&quot;);  // Get the user ID as an integer</span>
+            
+            // Start HomeActivity with user data
+<span class="fc" id="L116">            Intent intent = new Intent(this, HomeActivity.class);</span>
+<span class="fc" id="L117">            intent.putExtra(&quot;USER_ID&quot;, userId);</span>
+<span class="fc" id="L118">            intent.putExtra(&quot;USERNAME&quot;, username);</span>
+<span class="fc" id="L119">            startActivity(intent);</span>
+<span class="fc" id="L120">            finish();  // Close MainActivity</span>
+            
+<span class="nc" id="L122">        } catch (JSONException e) {</span>
+<span class="nc" id="L123">            Toast.makeText(this, &quot;Error parsing login response: &quot; + e.getMessage(), </span>
+<span class="nc" id="L124">                         Toast.LENGTH_SHORT).show();</span>
+<span class="fc" id="L125">        }</span>
+<span class="fc" id="L126">    }</span>
+
+    private void navigateToSignup() {
+<span class="nc" id="L129">        Intent intent = new Intent(this, SignupActivity.class);</span>
+<span class="nc" id="L130">        startActivity(intent);</span>
+<span class="nc" id="L131">    }</span>
+
+    private void navigateToForgotPassword() {
+<span class="nc" id="L134">        Intent intent = new Intent(this, ForgotPasswordActivity.class);</span>
+<span class="nc" id="L135">        startActivity(intent);</span>
+<span class="nc" id="L136">    }</span>
+
+    private void navigateToAdmin() {
+<span class="nc" id="L139">        Intent intent = new Intent(this, AdminActivity.class);</span>
+<span class="nc" id="L140">        startActivity(intent);</span>
+<span class="nc" id="L141">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span>Generated by the Android Gradle plugin 8.8.1</div></body></html>

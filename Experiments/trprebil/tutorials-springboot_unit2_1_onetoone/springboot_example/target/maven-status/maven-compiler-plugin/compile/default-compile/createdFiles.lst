@@ -1,0 +1,7 @@
+onetoone\Persons\PersonController.class
+onetoone\Laptops\LaptopController.class
+onetoone\Main.class
+onetoone\Laptops\Laptop.class
+onetoone\Laptops\LaptopRepository.class
+onetoone\Persons\Person.class
+onetoone\Persons\PersonRepository.class

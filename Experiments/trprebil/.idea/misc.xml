@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ExternalStorageConfigurationManager" enabled="true" />
+  <component name="MavenProjectsManager">
+    <option name="originalFiles">
+      <list>
+        <option value="$PROJECT_DIR$/tprebilexp1/tutorials-springboot_unit1_1_helloworld/helloworld/pom.xml" />
+        <option value="$PROJECT_DIR$/tprebilexp3/hellopeople/pom.xml" />
+        <option value="$PROJECT_DIR$/trprebilexp2/hellopeople/pom.xml" />
+        <option value="$PROJECT_DIR$/tutorials-unit3_1_websockets/WebSocketSpringboot/pom.xml" />
+        <option value="$PROJECT_DIR$/tutorials-unit3_2_websockets/websocket3/pom.xml" />
+        <option value="$PROJECT_DIR$/tutorials-springboot_unit2_1_onetoone/springboot_example/target/maven-archiver/pom.properties" />
+      </list>
+    </option>
+  </component>
+  <component name="ProjectRootManager" version="2" languageLevel="JDK_X" default="true" project-jdk-name="openjdk-24" project-jdk-type="JavaSDK">
+    <output url="file://$PROJECT_DIR$/out" />
+  </component>
+</project>
