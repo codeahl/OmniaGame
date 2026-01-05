@@ -1,6 +1,6 @@
 ## Omnia
 
-Omnia is a location-based collectible card game inspired by Pokémon GO. Players explore the real world using an interactive map to collect cards with different rarities and art styles, trade with friends, and level up their profile. The game supports both Basic and Premium accounts, each offering different gameplay advantages.
+Omnia is a location-based collectible card game built in Java. Players explore the real world using an interactive map to collect cards with different rarities and art styles, trade with friends, and level up their profile. The game supports both Basic and Premium accounts, each offering different gameplay advantages.
 
 ## Core Idea
 
